@@ -17,7 +17,7 @@ import {
 import { Modal } from "@/components/ui/modal";
 import { useConfirmDelete } from "../interactions/useDeleteForm";
 import { formatCurrency } from "../interactions/formatCurrency";
-import { getProducts } from "@/services/prodcutsService";
+import { getProducts } from "@/services/productsService";
 
 interface Product {
   id: string | number;

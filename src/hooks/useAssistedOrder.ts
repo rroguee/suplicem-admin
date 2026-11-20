@@ -3,8 +3,8 @@
 import { useState, useEffect, useCallback, useContext } from "react";
 import { AuthContext } from "@/context/authContext";
 import { getUsers, User } from "@/services/usersService";
-import { getProducts } from "@/services/prodcutsService";
-import { getBankAccounts, BankAccount } from "@/services/bankAccountService";
+import { getProducts } from "@/services/productsService";
+import { getBankAccounts, BankAccount } from "@/services/bankAccountsService";
 import { createOrder, CreateOrderPayload } from "@/services/ordersService";
 
 export interface SelectedItem {
