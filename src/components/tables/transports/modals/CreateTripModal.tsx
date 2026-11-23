@@ -8,7 +8,7 @@ import Label from '@/components/form/Label';
 import CustomAlert from '@/components/CustomAlert';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { Trash2 } from 'lucide-react';
-import { ApprovedOrder, AlertConfig } from '../types';
+import { ApprovedOrder } from '../types';
 import { getOrdersWithStatus } from '@/services/ordersService';
 import { createTrip } from '@/services/tripsService';
 

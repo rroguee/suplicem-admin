@@ -3,12 +3,12 @@
 import { useState, useCallback } from 'react';
 import { TripItem } from '../../logistics/OrderTripsProgressCard';
 import { ServiceOrder } from '../types';
-import { getTripByOrderId, assignTripDriver, splitOrderTrips } from '@/services/tripsService';
+import { getTripByOrderId, assignTripDriver, splitOrderTrips, OrderTripPlan } from '@/services/tripsService';
 
 export function useOrderTripsPlanning() {
   const [orderTrips, setOrderTrips] = useState<TripItem[]>([]);
   const [originalOrderTrips, setOriginalOrderTrips] = useState<TripItem[]>([]);
-  const [pendingPlannedTrips, setPendingPlannedTrips] = useState<any[] | null>(null);
+  const [pendingPlannedTrips, setPendingPlannedTrips] = useState<OrderTripPlan[] | null>(null);
   const [pendingDriverAssignments, setPendingDriverAssignments] = useState<Record<string, string>>({});
 
   const [isPlannerOpen, setIsPlannerOpen] = useState(false);
@@ -43,7 +43,7 @@ export function useOrderTripsPlanning() {
     setPendingDriverAssignments({});
   }, [originalOrderTrips]);
 
-  const handleConfirmPlan = (plannedTrips: any[]) => {
+  const handleConfirmPlan = (plannedTrips: OrderTripPlan[]) => {
     setPendingPlannedTrips(plannedTrips);
     const mappedTrips: TripItem[] = plannedTrips.map((p, idx) => ({
       id: `temp-${idx}`,

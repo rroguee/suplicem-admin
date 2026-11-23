@@ -5,9 +5,10 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import Badge from "@/components/ui/badge/Badge";
 import { formatCurrency } from "@/components/interactions/formatCurrency";
+import { DashboardOrder } from "@/services/dashboardService";
 
 interface Props {
-  orders: any[];
+  orders: DashboardOrder[];
   title?: string;
   subtitle?: string;
   isGlobal?: boolean;
@@ -43,7 +44,7 @@ export const DashboardRecentOrders: React.FC<Props> = ({
       <div className="divide-y divide-gray-100 dark:divide-white/[0.05]">
         {orders.slice(0, 5).map((o) => {
           const total = (o.items || []).reduce(
-            (s: number, it: any) => s + (it.subtotal || it.quantity * it.unitPrice || 0),
+            (s: number, it) => s + (it.subtotal || (it.quantity || 0) * (it.unitPrice || 0) || 0),
             0
           );
           return (

@@ -4,9 +4,10 @@ import React from "react";
 import Link from "next/link";
 import { Truck, Phone, ArrowUpRight } from "lucide-react";
 import Badge from "@/components/ui/badge/Badge";
+import { DashboardActiveTrip } from "@/services/dashboardService";
 
 interface Props {
-  trips: any[];
+  trips: DashboardActiveTrip[];
   title?: string;
   subtitle?: string;
 }

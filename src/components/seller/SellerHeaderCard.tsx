@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowLeft, Mail, Phone, CreditCard, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Mail, Phone, CreditCard } from "lucide-react";
 import Badge from "@/components/ui/badge/Badge";
 import { User } from "@/services/usersService";
 

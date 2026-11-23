@@ -2,7 +2,7 @@
 
 import React from "react";
 import { UseAssistedOrderReturn } from "@/hooks/useAssistedOrder";
-import { CreditCard, Landmark, FileText, Truck } from "lucide-react";
+import { CreditCard, Landmark } from "lucide-react";
 
 interface Props {
   state: UseAssistedOrderReturn;

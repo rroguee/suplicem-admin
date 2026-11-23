@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { ServiceOrder, EditableDelivery } from '../types';
+import { ServiceOrder, EditableDelivery, Address, OrderDelivery, OrderTracking } from '../types';
 import { getUserById, updateUserAddresses } from '@/services/usersService';
 import {
   getOrderTracking,
@@ -10,10 +10,12 @@ import {
 } from '@/services/ordersService';
 import { NewAddressFormState } from '../modals/OrderAddAddressModal';
 import { useOrderTripsPlanning } from './useOrderTripsPlanning';
+import { ShowAlert } from '@/hooks/useCustomAlert';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 
 interface UseOrderDetailModalProps {
   fetchOrders: () => Promise<void>;
-  showAlert: (config: any) => void;
+  showAlert: ShowAlert;
   setGlobalLoading: (loading: boolean) => void;
 }
 
@@ -29,8 +31,8 @@ export function useOrderDetailModal({
   const [originalDeliveryType, setOriginalDeliveryType] = useState('');
   const [editedDeliveries, setEditedDeliveries] = useState<EditableDelivery[]>([]);
   const [originalDeliveries, setOriginalDeliveries] = useState<EditableDelivery[]>([]);
-  const [clientAddresses, setClientAddresses] = useState<any[]>([]);
-  const [orderTracking, setOrderTracking] = useState<any>(null);
+  const [clientAddresses, setClientAddresses] = useState<Address[]>([]);
+  const [orderTracking, setOrderTracking] = useState<OrderTracking | null>(null);
 
   const [isAddingNewAddress, setIsAddingNewAddress] = useState(false);
   const [newAddressData, setNewAddressData] = useState<NewAddressFormState>({
@@ -52,7 +54,7 @@ export function useOrderDetailModal({
       const res = await getOrderTracking(orderId);
       if (res?.success) {
         const nextTracking = res.tracking || res;
-        setOrderTracking((prev: any) => {
+        setOrderTracking((prev) => {
           const prevLoc = prev?.tracking?.location || prev?.location;
           const nextLoc = nextTracking?.tracking?.location || nextTracking?.location;
           if (
@@ -98,7 +100,7 @@ export function useOrderDetailModal({
     fetchOrderTrackingData(order.id);
     tripsPlanning.fetchTripsForOrder(order.id);
 
-    let userAddrs: any[] = order.deliveryAddress ? [order.deliveryAddress] : [];
+    let userAddrs: Address[] = order.deliveryAddress ? [order.deliveryAddress] : [];
     if (order.userId) {
       try {
         const userRes = await getUserById(order.userId);
@@ -151,7 +153,7 @@ export function useOrderDetailModal({
     setOriginalDeliveries(initialDeliveries);
   };
 
-  const handleUpdateDeliveryAddress = (address: any) => {
+  const handleUpdateDeliveryAddress = (address: Address) => {
     setEditedDeliveries((prev) =>
       prev.map((d) => ({
         ...d,
@@ -166,7 +168,7 @@ export function useOrderDetailModal({
       return;
     }
 
-    const newAddr: any = {
+    const newAddr: Address = {
       description: newAddressData.description,
       placeId: newAddressData.placeId || `addr-${Date.now()}`,
       latitude: newAddressData.latitude,
@@ -219,7 +221,13 @@ export function useOrderDetailModal({
 
       const deliveryTypeChanged = editedDeliveryType !== originalDeliveryType;
       const deliveriesChanged = JSON.stringify(editedDeliveries) !== JSON.stringify(originalDeliveries);
-      const cleanDeliveries = editedDeliveries.map(({ availableAddresses, ...rest }: any) => rest);
+      const cleanDeliveries: OrderDelivery[] = editedDeliveries.map((d) => ({
+        id: d.id,
+        productId: d.productId,
+        address: d.address,
+        quantity: d.quantity,
+        unit: d.unit,
+      }));
 
       if (deliveryTypeChanged || (editedDeliveryType === 'domicilio' && deliveriesChanged)) {
         if (editedDeliveryType === 'domicilio') {
@@ -264,11 +272,11 @@ export function useOrderDetailModal({
       setOriginalDeliveries(editedDeliveries);
       fetchOrders();
       tripsPlanning.finalizeSavedTrips(selectedOrder.id);
-    } catch (err: any) {
+    } catch (err: unknown) {
       showAlert({
         type: 'error',
         title: 'Error',
-        message: err?.response?.data?.message || err?.message || 'Error al guardar los cambios.',
+        message: getApiErrorMessage(err, 'Error al guardar los cambios.'),
       });
     } finally {
       setGlobalLoading(false);

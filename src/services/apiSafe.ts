@@ -1,13 +1,14 @@
+import { getApiError, getApiErrorMessage } from "@/utils/errorUtils";
 
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
     success: boolean;
     status: number;
     message?: string;
     data?: T;
   }
   
-  export async function safeRequest<T = any>(
-    request: () => Promise<any>
+  export async function safeRequest<T = unknown>(
+    request: () => Promise<{ status: number; data: T }>
   ): Promise<ApiResponse<T>> {
     try {
       const response = await request();
@@ -16,17 +17,13 @@ export interface ApiResponse<T = any> {
         status: response.status,
         data: response.data,
       };
-    } catch (error: any) {
-      const status = error.response?.status || 500;
-      const message =
-        error.response?.data?.message || "Error inesperado del servidor";
-  
+    } catch (error: unknown) {
+      const apiError = getApiError(error);
       return {
         success: false,
-        status,
-        message,
-        data: error.response?.data,
+        status: apiError.response?.status || 500,
+        message: getApiErrorMessage(error, "Error inesperado del servidor"),
+        data: apiError.response?.data as T | undefined,
       };
     }
   }
-  

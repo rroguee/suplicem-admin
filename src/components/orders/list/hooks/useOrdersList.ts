@@ -14,7 +14,7 @@ export function useOrdersList() {
   const router = useRouter();
   const { alertConfig, showAlert, closeAlert } = useCustomAlert();
 
-  const [users, setUsers] = useState<User[]>([]);
+  const [users] = useState<User[]>([]);
   const [drivers, setDrivers] = useState<User[]>([]);
 
   // Comprobante

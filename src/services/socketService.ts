@@ -61,8 +61,10 @@ export const socketService = {
   onLocationUpdate(
     callback: (data: {
       tripId: string;
-      lat: number;
-      lng: number;
+      lat?: number;
+      latitude?: number;
+      lng?: number;
+      longitude?: number;
       speed?: number;
       heading?: number;
     }) => void

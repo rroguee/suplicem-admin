@@ -6,6 +6,7 @@ import { AuthContext } from '@/context/authContext';
 import { getUsers, activeOrInactiveUser, User } from '@/services/usersService';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { AlertConfig } from '@/components/CustomAlert';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 
 export type AlertState = AlertConfig;
 
@@ -45,7 +46,7 @@ export function useUserVerifications() {
       if (aiRes?.success && Array.isArray(aiRes.users)) {
         setAiAlertUsers(aiRes.users);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error fetching verification requests:', err);
       showAlert({
         type: 'error',
@@ -55,7 +56,7 @@ export function useUserVerifications() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [showAlert, user?.userType]);
 
   useEffect(() => {
     fetchRequests();
@@ -89,11 +90,11 @@ export function useUserVerifications() {
               prev.map((u) => (u.uid === user.uid ? { ...u, status: newStatus } : u))
             );
           }
-        } catch (error: any) {
+        } catch (error: unknown) {
           showAlert({
             type: 'error',
             title: 'Error al actualizar',
-            message: error?.response?.data?.message || error.message || 'No se pudo actualizar el estado.',
+            message: getApiErrorMessage(error, 'No se pudo actualizar el estado.'),
           });
         } finally {
           setLoading(false);

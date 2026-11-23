@@ -4,9 +4,10 @@ import React from "react";
 import Badge from "@/components/ui/badge/Badge";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { formatCurrency } from "@/components/interactions/formatCurrency";
+import { DashboardOrder } from "@/services/dashboardService";
 
 interface Props {
-  orders: any[];
+  orders: DashboardOrder[];
 }
 
 export const SellerOrdersTable: React.FC<Props> = ({ orders }) => {
@@ -60,12 +61,12 @@ export const SellerOrdersTable: React.FC<Props> = ({ orders }) => {
             ) : (
               orders.map((o) => {
                 const total = (o.items || []).reduce(
-                  (sum: number, it: any) => sum + (it.subtotal || it.quantity * it.unitPrice || 0),
+                  (sum: number, it) => sum + (it.subtotal || (it.quantity || 0) * (it.unitPrice || 0) || 0),
                   0
                 );
                 const tons = typeof o.totalTons === "number"
                   ? o.totalTons
-                  : ((o.items || []).filter((it: any) => (it.name || "").toLowerCase().includes("cemento")).reduce((s: number, it: any) => s + (it.quantity || 0), 0) * 0.0425).toFixed(2);
+                  : ((o.items || []).filter((it) => (it.name || "").toLowerCase().includes("cemento")).reduce((s: number, it) => s + (it.quantity || 0), 0) * 0.0425).toFixed(2);
 
                 const dateStr = o.createdAt
                   ? new Date(o.createdAt).toLocaleDateString("es-DO", {
@@ -93,7 +94,7 @@ export const SellerOrdersTable: React.FC<Props> = ({ orders }) => {
                       {formatCurrency(total)}
                     </TableCell>
                     <TableCell className="px-4 py-3 text-start">
-                      {getStatusBadge(o.status)}
+                      {getStatusBadge(o.status || "")}
                     </TableCell>
                   </TableRow>
                 );

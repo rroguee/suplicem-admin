@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import { rejectedOrder } from '@/services/ordersService';
+import { ShowAlert } from '@/hooks/useCustomAlert';
 
 interface UseOrderRejectModalProps {
   fetchOrders: () => Promise<void>;
-  showAlert: (config: any) => void;
+  showAlert: ShowAlert;
   setGlobalLoading?: (loading: boolean) => void;
 }
 

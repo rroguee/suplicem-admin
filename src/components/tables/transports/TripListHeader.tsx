@@ -14,7 +14,6 @@ interface TripListHeaderProps {
 }
 
 export const TripListHeader: React.FC<TripListHeaderProps> = ({
-  totalTrips,
   pendingTrips,
   inRouteTrips,
   fractionalTrips,

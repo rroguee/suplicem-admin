@@ -1,6 +1,9 @@
 import { useState, useContext } from "react";
 import { AuthContext } from "@/context/authContext";
 import { createUserAccount, CreateUserPayload } from "@/services/usersService";
+import { getApiErrorMessage } from "@/utils/errorUtils";
+
+type ClientAddress = NonNullable<CreateUserPayload["addresses"]>[number];
 
 export function useCreateUserModal(onSuccess: () => void, onClose: () => void) {
   const { user: authUser } = useContext(AuthContext);
@@ -14,7 +17,7 @@ export function useCreateUserModal(onSuccess: () => void, onClose: () => void) {
   const [userType, setUserType] = useState<"client" | "driver" | "admin" | "seller">("client");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [clientAddress, setClientAddress] = useState<any>(null);
+  const [clientAddress, setClientAddress] = useState<ClientAddress | null>(null);
   const [vehicle, setVehicle] = useState({
     brand: "Toyota",
     model: "Dyna",
@@ -102,10 +105,8 @@ export function useCreateUserModal(onSuccess: () => void, onClose: () => void) {
       } else {
         setErrorMessage(res?.message || "Error al registrar el usuario.");
       }
-    } catch (err: any) {
-      setErrorMessage(
-        err.response?.data?.message || err.message || "Error al procesar la solicitud."
-      );
+    } catch (err: unknown) {
+      setErrorMessage(getApiErrorMessage(err, "Error al procesar la solicitud."));
     } finally {
       setLoading(false);
     }

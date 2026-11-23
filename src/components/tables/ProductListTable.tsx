@@ -29,6 +29,7 @@ interface Product {
   lotPrices?: Record<string, number>;
   image?: string;
   imageUrl?: string;
+  weightKg?: number;
 }
 
 const ProductListTable = () => {
@@ -145,8 +146,8 @@ const ProductListTable = () => {
                       </TableCell>
                       <TableCell className="px-4 py-3 text-start text-theme-sm text-gray-500">
                         <span className="font-medium text-gray-700 dark:text-gray-300">{product.unit}</span>
-                        {(product as any).weightKg ? (
-                          <span className="block text-xs text-gray-400">{(product as any).weightKg} kg/u</span>
+                        {product.weightKg ? (
+                          <span className="block text-xs text-gray-400">{product.weightKg} kg/u</span>
                         ) : null}
                       </TableCell>
                       <TableCell className="px-4 py-3 text-start text-theme-sm text-gray-500">

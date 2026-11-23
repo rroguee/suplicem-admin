@@ -67,4 +67,22 @@ export interface EditableDelivery {
   availableAddresses: Address[];
 }
 
+export interface TrackingLocation {
+  latitude?: number;
+  longitude?: number;
+  lat?: number;
+  lng?: number;
+}
+
+export interface OrderTrackingData {
+  location?: TrackingLocation;
+  trip?: { id?: string };
+  tripId?: string;
+  driver?: { names: string; phone?: string };
+}
+
+export interface OrderTracking extends OrderTrackingData {
+  tracking?: OrderTrackingData;
+}
+
 export type { AlertConfig } from '@/components/CustomAlert';

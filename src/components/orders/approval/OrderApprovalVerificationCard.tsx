@@ -1,7 +1,8 @@
 import React from "react";
+import type { OrderApprovalOrder } from "@/hooks/useOrderApproval";
 
 interface Props {
-  order: any;
+  order: OrderApprovalOrder;
   onViewReceipt?: () => void;
 }
 

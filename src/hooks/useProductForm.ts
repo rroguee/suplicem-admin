@@ -3,6 +3,17 @@ import { useRouter } from "next/navigation";
 import { getProductById, createProduct, updateProduct } from "@/services/prodcutsService";
 import { parseFormattedNumber, formatNumberInput } from "@/utils/productLotUtils";
 import { useCustomAlert } from "@/hooks/useCustomAlert";
+import { getApiErrorMessage } from "@/utils/errorUtils";
+
+interface ProductRecord {
+  name?: string;
+  unit?: string;
+  weightKg?: string | number;
+  price?: string | number;
+  imageUrl?: string;
+  image?: string;
+  manualLotPrices?: Record<string, string | number>;
+}
 
 export const useProductForm = (productId: string | null) => {
   const router = useRouter();
@@ -20,7 +31,7 @@ export const useProductForm = (productId: string | null) => {
 
   useEffect(() => {
     if (productId) {
-      getProductById(productId).then((res: any) => {
+      getProductById(productId).then((res: { product?: ProductRecord }) => {
         const prod = res?.product;
         if (prod) {
           setName(prod.name || "");
@@ -75,10 +86,10 @@ export const useProductForm = (productId: string | null) => {
         await createProduct(payload);
       }
       router.push("/admin/products");
-    } catch (e: any) {
+    } catch (e: unknown) {
       showError({
         title: "Error al Guardar",
-        message: "Error al guardar: " + (e.message || "Error desconocido"),
+        message: "Error al guardar: " + getApiErrorMessage(e, "Error desconocido"),
       });
     } finally {
       setLoading(false);

@@ -86,7 +86,7 @@ export const CreateUserModal: React.FC<Props> = ({ isOpen, onClose, onSuccess })
               <Label>Rol de Usuario</Label>
               <select
                 value={userType}
-                onChange={(e) => setUserType(e.target.value as any)}
+                onChange={(e) => setUserType(e.target.value as "client" | "driver" | "admin" | "seller")}
                 className="w-full px-3.5 py-2 text-sm border border-gray-300 rounded-lg bg-white dark:border-gray-700 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
               >
                 <option value="client">Cliente</option>

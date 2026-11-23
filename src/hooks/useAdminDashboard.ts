@@ -1,36 +1,17 @@
 import { useState, useEffect, useCallback, useContext, useRef } from "react";
 import { AuthContext } from "@/context/authContext";
 import { User } from "@/services/usersService";
-import { getDashboardSummary, DashboardMetricsSummary } from "@/services/dashboardService";
+import {
+  getDashboardSummary,
+  DashboardMetricsSummary,
+  DashboardActiveTrip,
+  DashboardCompletedTrip,
+  DashboardOrder,
+  TopSellerSummary,
+  DriverSummary,
+} from "@/services/dashboardService";
 
-export interface TopSellerSummary {
-  uid: string;
-  names: string;
-  lastNames: string;
-  sellerCode: string;
-  phone?: string;
-  totalBilled: number;
-  totalTons: number;
-  clientsCount: number;
-  ordersCount: number;
-}
-
-export interface DriverSummary {
-  uid: string;
-  names: string;
-  lastNames: string;
-  phone?: string;
-  vehicle?: {
-    brand?: string;
-    model?: string;
-    tons?: string | number;
-    year?: string | number;
-    plateNumber?: string;
-  };
-  isOnRoute: boolean;
-  completedTripsCount: number;
-  totalDeliveredTons: number;
-}
+export type { TopSellerSummary, DriverSummary } from "@/services/dashboardService";
 
 const INITIAL_METRICS: DashboardMetricsSummary = {
   totalBilled: 0,
@@ -54,11 +35,11 @@ export const useAdminDashboard = () => {
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
   const [metrics, setMetrics] = useState<DashboardMetricsSummary>(INITIAL_METRICS);
-  const [activeTrips, setActiveTrips] = useState<any[]>([]);
-  const [completedTrips, setCompletedTrips] = useState<any[]>([]);
+  const [activeTrips, setActiveTrips] = useState<DashboardActiveTrip[]>([]);
+  const [completedTrips, setCompletedTrips] = useState<DashboardCompletedTrip[]>([]);
   const [clients, setClients] = useState<User[]>([]);
-  const [recentOrders, setRecentOrders] = useState<any[]>([]);
-  const [pendingOrders, setPendingOrders] = useState<any[]>([]);
+  const [recentOrders, setRecentOrders] = useState<DashboardOrder[]>([]);
+  const [pendingOrders, setPendingOrders] = useState<DashboardOrder[]>([]);
   const [pendingUsers, setPendingUsers] = useState<User[]>([]);
   const [topSellers, setTopSellers] = useState<TopSellerSummary[]>([]);
   const [driversSummary, setDriversSummary] = useState<DriverSummary[]>([]);
@@ -83,8 +64,8 @@ export const useAdminDashboard = () => {
       if (res?.success) {
         setMetrics(res.metrics || INITIAL_METRICS);
         const nextActive = res.activeTrips || [];
-        hasActiveTripsRef.current = nextActive.some((t: any) =>
-          ["started", "in_progress", "accepted"].includes(t.status)
+        hasActiveTripsRef.current = nextActive.some((t) =>
+          Boolean(t.status && ["started", "in_progress", "accepted"].includes(t.status))
         );
         setActiveTrips(nextActive);
         setCompletedTrips(res.completedTrips || []);

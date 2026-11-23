@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { Modal } from '@/components/ui/modal';
 import Button from '@/components/ui/button/Button';
 
@@ -30,9 +31,12 @@ export const ReceiptViewerModal: React.FC<ReceiptViewerModalProps> = ({
 
         <div className="flex flex-col items-center justify-center min-h-[300px] max-h-[70vh] overflow-auto bg-gray-50 dark:bg-gray-900 rounded-lg p-2">
           {imageUrl ? (
-            <img
+            <Image
               src={imageUrl}
               alt="Comprobante de pago"
+              width={1200}
+              height={1600}
+              unoptimized
               className="max-h-[65vh] max-w-full object-contain rounded shadow"
             />
           ) : (

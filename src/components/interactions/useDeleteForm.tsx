@@ -8,9 +8,8 @@ type UseConfirmDeleteProps<T> = {
 };
 
 export function useConfirmDelete<T>({
-  items,
   setItems,
-  getId = (item) => (item as any).id,
+  getId = (item) => (item as T & { id: number | string }).id,
   onDelete,
 }: UseConfirmDeleteProps<T>) {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);

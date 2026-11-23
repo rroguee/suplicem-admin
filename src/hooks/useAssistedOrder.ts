@@ -6,6 +6,8 @@ import { getUsers, User } from "@/services/usersService";
 import { getProducts } from "@/services/prodcutsService";
 import { getBankAccounts, BankAccount } from "@/services/bankAccountService";
 import { createOrder, CreateOrderPayload } from "@/services/ordersService";
+import type { Product } from "@/components/orders/assisted/AssistedOrderProductRow";
+import { getApiErrorMessage, getApiValidationMessages } from "@/utils/errorUtils";
 
 export interface SelectedItem {
   productId: string;
@@ -29,7 +31,7 @@ export function useAssistedOrder(
 ) {
   const { user } = useContext(AuthContext);
   const [clients, setClients] = useState<User[]>([]);
-  const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [bankAccounts, setBankAccounts] = useState<BankAccount[]>([]);
   const [selectedClient, setSelectedClient] = useState<User | null>(initialClient || null);
   const [deliveryType, setDeliveryType] = useState<"domicilio" | "almacen">("domicilio");
@@ -76,8 +78,8 @@ export function useAssistedOrder(
       if (banksRes && banksRes.length > 0) {
         setSelectedBankAccountId(banksRes[0].id);
       }
-    } catch (err: any) {
-      setErrorMessage("Error al cargar datos comerciales: " + (err.message || "Desconocido"));
+    } catch (err: unknown) {
+      setErrorMessage("Error al cargar datos comerciales: " + getApiErrorMessage(err, "Desconocido"));
     } finally {
       setLoadingData(false);
     }
@@ -94,7 +96,7 @@ export function useAssistedOrder(
     }
   }, [initialClient]);
 
-  const setItemQuantity = (product: any, qty: number) => {
+  const setItemQuantity = (product: Product, qty: number) => {
     const validQty = Math.max(0, qty);
     setItems((prev) => {
       if (validQty === 0) {
@@ -129,7 +131,7 @@ export function useAssistedOrder(
       return { success: false, message: "Agrega al menos un producto a la orden." };
     }
 
-    let finalAddress: any = undefined;
+    let finalAddress: CreateOrderPayload["deliveryAddress"] = undefined;
 
     if (deliveryType === "domicilio") {
       if (isCustomAddress) {
@@ -219,12 +221,12 @@ export function useAssistedOrder(
         return { success: true, orderNumber: res.orderNumber };
       }
       return { success: false, message: res.message || "Error al emitir pedido." };
-    } catch (err: any) {
+    } catch (err: unknown) {
       setSubmitting(false);
-      const valErrors = err.response?.data?.errors;
-      const msg = valErrors && Array.isArray(valErrors)
-        ? valErrors.map((e: any) => e.message).join(" • ")
-        : err.response?.data?.message || err.message || "Error al crear el pedido";
+      const valErrors = getApiValidationMessages(err);
+      const msg = valErrors.length > 0
+        ? valErrors.join(" • ")
+        : getApiErrorMessage(err, "Error al crear el pedido");
       setErrorMessage(msg);
       return { success: false, message: msg };
     }

@@ -5,6 +5,7 @@ import { UserCheck } from 'lucide-react';
 import Button from '@/components/ui/button/Button';
 import { AuthContext } from '@/context/authContext';
 import { assignClientSeller, User } from '@/services/usersService';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 
 interface Props {
   client: User;
@@ -45,8 +46,8 @@ export const AssignClientSellerSection: React.FC<Props> = ({
         return;
       }
       onAssigned();
-    } catch (err: any) {
-      setError(err?.response?.data?.message || err?.message || 'Error al asignar vendedor.');
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, 'Error al asignar vendedor.'));
     } finally {
       setSaving(false);
     }

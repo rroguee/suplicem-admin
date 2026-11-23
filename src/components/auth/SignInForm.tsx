@@ -7,7 +7,6 @@ import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import Link from "next/link";
 import Image from "next/image";
 import React, { useState, useContext } from "react"; // Añadido useContext
-import { useRouter } from "next/navigation";
 import { login, getCurrentUser } from "@/services/authService";
 import { AuthContext } from "@/context/authContext"; // Importado AuthContext
 import CustomAlert from "@/components/CustomAlert"; // Importado CustomAlert
@@ -19,7 +18,6 @@ export default function SignInForm() {
   const [isChecked, setIsChecked] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const router = useRouter();
 
   // Obtener la función logIn del AuthContext
   const { logIn } = useContext(AuthContext);
@@ -58,8 +56,21 @@ export default function SignInForm() {
           return;
         }
 
+        const idToken = responseLogin.data.idToken;
+        const refreshToken = responseLogin.data.refreshToken;
+        const expiresIn = responseLogin.data.expiresIn;
+
+        if (!idToken || !refreshToken || !expiresIn) {
+          showAlert({
+            type: 'error',
+            title: 'Error de sesión',
+            message: 'La respuesta del servidor no incluyó los datos de sesión necesarios.',
+          });
+          return;
+        }
+
         console.log("Obteniendo datos del usuario con token...");
-        const responseUser = await getCurrentUser(responseLogin?.data?.idToken);
+        const responseUser = await getCurrentUser(idToken);
         console.log("Respuesta usuario:", responseUser);
 
         if (responseUser?.data?.success) {
@@ -78,9 +89,9 @@ export default function SignInForm() {
 
           const now = Date.now();
           const newSession = {
-            token: responseLogin?.data?.idToken,
-            refreshToken: responseLogin?.data?.refreshToken,
-            expiresAt: now + parseInt(responseLogin?.data?.expiresIn) * 1000,
+            token: idToken,
+            refreshToken,
+            expiresAt: now + parseInt(expiresIn, 10) * 1000,
           };
 
           saveAuthSession(newSession);

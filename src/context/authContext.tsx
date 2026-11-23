@@ -23,7 +23,7 @@ interface VehicleData {
 }
 
 // Definición de la interfaz User
-type User = {
+export type AuthUser = {
   uid?: string;
   identificationType: "Cedula" | "Pasaporte";
   identification: string;
@@ -37,6 +37,8 @@ type User = {
   addresses: Address[]; // Ahora usa la interfaz Address
   vehicle?: VehicleData; // Ahora usa la interfaz VehicleData
 };
+
+type User = AuthUser;
 
 // Definición de la interfaz AuthState
 type AuthState = {

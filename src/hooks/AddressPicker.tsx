@@ -2,9 +2,16 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { useLoadScript } from '@react-google-maps/api';
+import type { Libraries } from '@react-google-maps/api';
 
-const libraries: any = ['places'];
+const libraries: Libraries = ['places'];
 const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '';
+
+interface AddressSuggestion {
+  placeId: string;
+  description: string;
+  rawPrediction?: google.maps.places.PlacePrediction;
+}
 
 interface AddressPickerProps {
   initialValue?: string;
@@ -23,7 +30,7 @@ export default function AddressPicker({ onPlaceSelected, initialValue = '' }: Ad
   });
 
   const [query, setQuery] = useState<string>(initialValue);
-  const [results, setResults] = useState<any[]>([]);
+  const [results, setResults] = useState<AddressSuggestion[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -40,7 +47,7 @@ export default function AddressPicker({ onPlaceSelected, initialValue = '' }: Ad
 
     setLoading(true);
     try {
-      const placesLib = window.google.maps.places as any;
+      const placesLib = window.google.maps.places;
 
       if (placesLib.AutocompleteSuggestion?.fetchAutocompleteSuggestions) {
         const response = await placesLib.AutocompleteSuggestion.fetchAutocompleteSuggestions({
@@ -48,13 +55,15 @@ export default function AddressPicker({ onPlaceSelected, initialValue = '' }: Ad
           includedRegionCodes: ['do'],
         });
 
-        const mappedSuggestions = (response.suggestions || [])
-          .filter((s: any) => s.placePrediction)
-          .map((s: any) => ({
-            placeId: s.placePrediction.placeId,
-            description: s.placePrediction.text?.toString() || '',
-            rawPrediction: s.placePrediction,
-          }));
+        const mappedSuggestions: AddressSuggestion[] = (response.suggestions || []).flatMap((suggestion) => {
+          const prediction = suggestion.placePrediction;
+          if (!prediction) return [];
+          return [{
+            placeId: prediction.placeId,
+            description: prediction.text?.toString() || '',
+            rawPrediction: prediction,
+          }];
+        });
 
         setResults(mappedSuggestions);
       } else {
@@ -83,7 +92,7 @@ export default function AddressPicker({ onPlaceSelected, initialValue = '' }: Ad
     }, 300);
   };
 
-  const handleSelect = async (item: { placeId: string; description: string; rawPrediction?: any }) => {
+  const handleSelect = async (item: AddressSuggestion) => {
     setResults([]);
     setQuery(item.description);
 
@@ -99,8 +108,12 @@ export default function AddressPicker({ onPlaceSelected, initialValue = '' }: Ad
         });
 
         if (place.location) {
-          lat = typeof place.location.lat === 'function' ? place.location.lat() : Number(place.location.lat);
-          lng = typeof place.location.lng === 'function' ? place.location.lng() : Number(place.location.lng);
+          const location = place.location as unknown as {
+            lat: number | (() => number);
+            lng: number | (() => number);
+          };
+          lat = typeof location.lat === 'function' ? location.lat() : Number(location.lat);
+          lng = typeof location.lng === 'function' ? location.lng() : Number(location.lng);
         }
         if (place.formattedAddress) {
           finalAddress = place.formattedAddress;

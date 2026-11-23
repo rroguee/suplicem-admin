@@ -56,7 +56,7 @@ export const useTripRoute = ({ originCoords, destCoords }: UseTripRouteProps) =>
         if (isMounted && response.data?.success && response.data?.data) {
           const { points, formattedDuration, formattedDistance } = response.data.data;
           if (Array.isArray(points) && points.length > 0) {
-            const mappedPoints: RouteCoordinates[] = points.map((p: any) => ({
+            const mappedPoints: RouteCoordinates[] = points.map((p: { latitude: number; longitude: number }) => ({
               lat: p.latitude,
               lng: p.longitude,
             }));

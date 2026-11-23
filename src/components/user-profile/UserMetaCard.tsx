@@ -8,7 +8,7 @@ export default function UserMetaCard() {
 
   const fullName = `${user?.names || ""} ${user?.lastNames || ""}`.trim() || "Usuario Suplicem";
   const roleName = user?.userType === "admin" ? "Administrador" : user?.userType === "seller" ? "Vendedor" : "Usuario";
-  const sellerCode = (user as any)?.sellerCode || (user?.uid ? `VEND-${user.uid.slice(0, 5).toUpperCase()}` : null);
+  const sellerCode = user?.sellerCode || (user?.uid ? `VEND-${user.uid.slice(0, 5).toUpperCase()}` : null);
 
   return (
     <div className="p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6 bg-white dark:bg-white/[0.03]">

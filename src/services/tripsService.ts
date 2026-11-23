@@ -1,4 +1,15 @@
 import protectedApi from "./protectedApi";
+import { OrderAddressPayload } from "./ordersService";
+import { getApiErrorStatus, getApiErrorMessage } from "@/utils/errorUtils";
+
+export interface OrderTripPlan {
+  id?: string;
+  totalTons: number;
+  driverId?: string;
+  comments?: string;
+  deliveryId?: string;
+  destinationAddress?: OrderAddressPayload;
+}
 
 export interface TripsQueryParams {
   status?: string;
@@ -21,12 +32,12 @@ export const getTripByOrderId = async (orderId: string) => {
   try {
     const response = await protectedApi.get(`/trips/order/${orderId}`);
     return response.data;
-  } catch (error: any) {
-    if (error?.response?.status === 404) {
+  } catch (error: unknown) {
+    if (getApiErrorStatus(error) === 404) {
       // Es un estado normal para órdenes pendientes o sin viaje programado
       return { success: false, trip: null, trips: [], message: "Sin viajes asignados" };
     }
-    return { success: false, trip: null, trips: [], message: error?.message || "Error al obtener viajes" };
+    return { success: false, trip: null, trips: [], message: getApiErrorMessage(error, "Error al obtener viajes") };
   }
 };
 
@@ -37,7 +48,7 @@ export const createTrip = async (
   comments: string,
   driverId?: string
 ) => {
-  const payload: Record<string, any> = {
+  const payload: Record<string, unknown> = {
     tripNumber,
     orderIds,
     totalTons,
@@ -57,13 +68,7 @@ export const assignTripDriver = async (tripId: string, driverId: string) => {
 
 export const splitOrderTrips = async (
   orderId: string,
-  trips: Array<{
-    totalTons: number;
-    driverId?: string;
-    comments?: string;
-    deliveryId?: string;
-    destinationAddress?: any;
-  }>
+  trips: OrderTripPlan[]
 ) => {
   const response = await protectedApi.post(`/trips/order/${orderId}/split-plan`, { trips });
   return response.data;

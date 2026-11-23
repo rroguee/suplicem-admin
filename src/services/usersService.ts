@@ -79,7 +79,10 @@ export const assignClientSeller = async (clientUid: string, sellerId: string | n
     return response.data;
   };
 
-export const updateUserAddresses = async (uid: string, addresses: any[]) => {
+export const updateUserAddresses = async (
+  uid: string,
+  addresses: NonNullable<User["addresses"]>
+) => {
   const response = await protectedApi.patch("/users/update", {
     uid,
     addresses,

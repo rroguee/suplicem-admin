@@ -4,12 +4,22 @@ import { Modal } from "../ui/modal";
 import Button from "../ui/button/Button";
 import Input from "../form/input/InputField";
 import Label from "../form/Label";
-import { updateCurrentUserProfile, User } from "@/services/usersService";
+import { updateCurrentUserProfile } from "@/services/usersService";
+import { getApiErrorMessage } from "@/utils/errorUtils";
+
+interface EditableUser {
+  uid?: string;
+  names?: string;
+  lastNames?: string;
+  phone?: string;
+  email?: string;
+  identification?: string;
+}
 
 interface EditUserInfoModalProps {
   isOpen: boolean;
   onClose: () => void;
-  user: any;
+  user: EditableUser | null;
   onUserUpdated: (updatedData: { names: string; lastNames: string; phone: string }) => void;
 }
 
@@ -65,11 +75,10 @@ export default function EditUserInfoModal({
       setTimeout(() => {
         onClose();
       }, 700);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error al actualizar información:", err);
       setErrorMessage(
-        err?.response?.data?.message ||
-          "Error al guardar los cambios. Intenta nuevamente."
+        getApiErrorMessage(err, "Error al guardar los cambios. Intenta nuevamente.")
       );
     } finally {
       setIsSaving(false);

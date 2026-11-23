@@ -13,7 +13,7 @@ export default function UserAddressCard() {
       : "Usuario Registrado";
 
   const sellerCode =
-    (user as any)?.sellerCode ||
+    user?.sellerCode ||
     (user?.uid ? `VEND-${user.uid.slice(0, 5).toUpperCase()}` : null);
 
   const primaryAddress =

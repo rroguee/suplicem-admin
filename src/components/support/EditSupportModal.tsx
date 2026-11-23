@@ -5,6 +5,7 @@ import Button from "@/components/ui/button/Button";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import { SupportConfig, updateSupportConfig } from "@/services/supportService";
+import { getApiErrorMessage } from "@/utils/errorUtils";
 
 interface EditSupportModalProps {
   isOpen: boolean;
@@ -56,11 +57,9 @@ export default function EditSupportModal({
       setTimeout(() => {
         onClose();
       }, 700);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error al actualizar soporte:", err);
-      setErrorMessage(
-        err?.response?.data?.message || "Error al actualizar la configuración."
-      );
+      setErrorMessage(getApiErrorMessage(err, "Error al actualizar la configuración."));
     } finally {
       setIsSaving(false);
     }

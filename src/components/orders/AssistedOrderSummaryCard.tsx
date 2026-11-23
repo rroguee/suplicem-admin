@@ -4,7 +4,7 @@ import React from "react";
 import Button from "@/components/ui/button/Button";
 import { formatCurrency } from "@/components/interactions/formatCurrency";
 import { UseAssistedOrderReturn } from "@/hooks/useAssistedOrder";
-import { ShoppingBag, ArrowRight, ShieldCheck, CheckCircle2 } from "lucide-react";
+
 
 interface Props {
   state: UseAssistedOrderReturn;

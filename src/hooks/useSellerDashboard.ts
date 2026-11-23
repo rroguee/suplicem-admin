@@ -1,7 +1,13 @@
 import { useState, useEffect, useCallback, useContext, useRef } from "react";
 import { AuthContext } from "@/context/authContext";
 import { User } from "@/services/usersService";
-import { getDashboardSummary, DashboardMetricsSummary } from "@/services/dashboardService";
+import {
+  getDashboardSummary,
+  DashboardMetricsSummary,
+  DashboardActiveTrip,
+  DashboardCompletedTrip,
+  DashboardOrder,
+} from "@/services/dashboardService";
 
 const COOLDOWN_MS = 10_000;
 
@@ -22,9 +28,9 @@ export const useSellerDashboard = () => {
     activeDeliveriesCount: 0,
   });
   const [clients, setClients] = useState<User[]>([]);
-  const [activeTrips, setActiveTrips] = useState<any[]>([]);
-  const [completedTrips, setCompletedTrips] = useState<any[]>([]);
-  const [recentOrders, setRecentOrders] = useState<any[]>([]);
+  const [activeTrips, setActiveTrips] = useState<DashboardActiveTrip[]>([]);
+  const [completedTrips, setCompletedTrips] = useState<DashboardCompletedTrip[]>([]);
+  const [recentOrders, setRecentOrders] = useState<DashboardOrder[]>([]);
 
   const inFlightRef = useRef(false);
   const lastLoadedAtRef = useRef(0);

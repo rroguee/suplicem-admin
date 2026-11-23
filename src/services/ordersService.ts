@@ -44,27 +44,34 @@ export const getOrders = async (params?: OrdersQueryParams) => {
   return response.data;
 };
 
+export interface OrderAddressPayload {
+  description: string;
+  placeId: string;
+  latitude: number;
+  longitude: number;
+  additionalInfo?: string;
+  recipientName?: string;
+  recipientDocument?: string;
+  recipientDocumentType?: string;
+  userUid?: string;
+}
+
+export interface OrderDeliveryPayload {
+  id?: string;
+  productId: string;
+  quantity: number;
+  unit?: string;
+  address?: OrderAddressPayload;
+  status?: string;
+}
+
 export interface CreateOrderPayload {
   userId: string;
   createdBySellerId?: string;
   createdByAdminId?: string;
   deliveryType: "domicilio" | "almacen";
-  deliveryAddress?: {
-    description: string;
-    placeId: string;
-    latitude: number;
-    longitude: number;
-    additionalInfo?: string;
-    recipientName?: string;
-    recipientDocument?: string;
-    recipientDocumentType?: string;
-  };
-  deliveries?: {
-    productId: string;
-    quantity: number;
-    unit?: string;
-    address?: any;
-  }[];
+  deliveryAddress?: OrderAddressPayload;
+  deliveries?: OrderDeliveryPayload[];
   items: {
     productId: string;
     name?: string;
@@ -101,7 +108,7 @@ export const completePickupOrder = async (id: string) => {
 export const updateOrderDeliveries = async (
   id: string,
   deliveryType: string,
-  deliveries: any[]
+  deliveries: OrderDeliveryPayload[]
 ) => {
   const response = await protectedApi.patch(`/orders/${id}/deliveries`, {
     deliveryType,

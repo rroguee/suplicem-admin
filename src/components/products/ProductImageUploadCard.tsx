@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from "react";
+import Image from "next/image";
 
 interface Props {
   imageUrl: string;
@@ -38,9 +39,12 @@ export const ProductImageUploadCard: React.FC<Props> = ({
       <div className="space-y-4">
         {previewSrc ? (
           <div className="relative border border-gray-200 rounded-xl p-3 bg-gray-50 flex items-center justify-center">
-            <img
+            <Image
               src={previewSrc}
               alt="Preview"
+              width={400}
+              height={224}
+              unoptimized
               className="max-h-56 w-auto object-contain rounded-lg"
             />
             <button

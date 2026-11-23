@@ -28,7 +28,6 @@ const UserListTable: React.FC = () => {
   const { isOpen, openModal, closeModal } = useModal();
 
   const {
-    users,
     loading,
     error,
     currentPage,

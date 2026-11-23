@@ -1,12 +1,14 @@
 import { useState, useEffect, useCallback } from "react";
 import { getUserById, getUsers, assignClientSeller, User } from "@/services/usersService";
 import { getOrders } from "@/services/ordersService";
+import { DashboardOrder } from "@/services/dashboardService";
+import { getApiErrorMessage } from "@/utils/errorUtils";
 
 export const useSellerProfile = (sellerId: string | null) => {
   const [seller, setSeller] = useState<User | null>(null);
   const [allSellers, setAllSellers] = useState<User[]>([]);
   const [clients, setClients] = useState<User[]>([]);
-  const [orders, setOrders] = useState<any[]>([]);
+  const [orders, setOrders] = useState<DashboardOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,9 +41,9 @@ export const useSellerProfile = (sellerId: string | null) => {
       setAllSellers(sellersRes?.users || []);
       setClients(clientsRes?.users || []);
 
-      const allOrdersList: any[] = ordersRes?.orders || ordersRes || [];
+      const allOrdersList: DashboardOrder[] = ordersRes?.orders || ordersRes || [];
       setOrders(allOrdersList);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error al cargar perfil de vendedor:", err);
       setError("Error al cargar la información del vendedor.");
     } finally {
@@ -60,8 +62,8 @@ export const useSellerProfile = (sellerId: string | null) => {
 
   const totalBilled = validOrders.reduce((acc, o) => {
     const orderSum = (o.items || []).reduce(
-      (sum: number, it: any) =>
-        sum + (it.subtotal || it.quantity * it.unitPrice || 0),
+      (sum: number, it) =>
+        sum + (it.subtotal || (it.quantity || 0) * (it.unitPrice || 0) || 0),
       0
     );
     return acc + orderSum;
@@ -71,11 +73,11 @@ export const useSellerProfile = (sellerId: string | null) => {
     if (typeof o.totalTons === "number") return acc + o.totalTons;
     const cementBags = (o.items || [])
       .filter(
-        (it: any) =>
+        (it) =>
           it.unit === "fundas" ||
           (it.name || "").toLowerCase().includes("cemento")
       )
-      .reduce((s: number, it: any) => s + (it.quantity || 0), 0);
+      .reduce((s: number, it) => s + (it.quantity || 0), 0);
     return acc + Number((cementBags * 0.0425).toFixed(2));
   }, 0);
 
@@ -87,10 +89,10 @@ export const useSellerProfile = (sellerId: string | null) => {
       await assignClientSeller(clientUid, targetSellerId);
       await loadData();
       return { success: true };
-    } catch (e: any) {
+    } catch (e: unknown) {
       return {
         success: false,
-        message: e?.response?.data?.message || e.message || "Error al reasignar",
+        message: getApiErrorMessage(e, "Error al reasignar"),
       };
     }
   };

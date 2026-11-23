@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { CustomAlertType, CustomAlertProps } from "@/components/CustomAlert";
+import { CustomAlertProps } from "@/components/CustomAlert";
 
 export interface CustomAlertOptions {
   title: string;
@@ -13,6 +13,10 @@ export interface CustomAlertOptions {
 }
 
 export type CustomAlertState = CustomAlertProps;
+
+export type ShowAlert = (
+  config: Omit<CustomAlertProps, "isOpen" | "onClose"> & { onClose?: () => void }
+) => void;
 
 export function useCustomAlert() {
   const [alertConfig, setAlertConfig] = useState<CustomAlertState>({
@@ -35,7 +39,7 @@ export function useCustomAlert() {
   );
 
   const showSuccess = useCallback((options: CustomAlertOptions) => {
-    setAlertConfig((prev) => ({
+    setAlertConfig(() => ({
       ...options,
       isOpen: true,
       type: "success",
@@ -44,7 +48,7 @@ export function useCustomAlert() {
   }, []);
 
   const showError = useCallback((options: CustomAlertOptions) => {
-    setAlertConfig((prev) => ({
+    setAlertConfig(() => ({
       ...options,
       isOpen: true,
       type: "error",
@@ -53,7 +57,7 @@ export function useCustomAlert() {
   }, []);
 
   const showConfirm = useCallback((options: CustomAlertOptions) => {
-    setAlertConfig((prev) => ({
+    setAlertConfig(() => ({
       ...options,
       isOpen: true,
       type: "confirm",
@@ -62,7 +66,7 @@ export function useCustomAlert() {
   }, []);
 
   const showWarning = useCallback((options: CustomAlertOptions) => {
-    setAlertConfig((prev) => ({
+    setAlertConfig(() => ({
       ...options,
       isOpen: true,
       type: "warning",

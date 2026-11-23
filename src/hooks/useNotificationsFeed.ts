@@ -6,9 +6,10 @@ export const useNotificationsFeed = () => {
   const ctx = useNotificationContext();
   const [activeTab, setActiveTab] = useState<NotificationCategory>("all");
 
-  const allNotifications = ctx?.notifications ?? [];
+  const notifications = ctx?.notifications;
 
   const filteredNotifications = useMemo(() => {
+    const allNotifications = notifications ?? [];
     switch (activeTab) {
       case "orders":
         return allNotifications.filter((n) => n.category === "orders");
@@ -22,7 +23,7 @@ export const useNotificationsFeed = () => {
       default:
         return allNotifications;
     }
-  }, [allNotifications, activeTab]);
+  }, [notifications, activeTab]);
 
   return {
     notifications: filteredNotifications,

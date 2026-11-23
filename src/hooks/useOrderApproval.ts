@@ -2,15 +2,52 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getOrderDetail, approveOrder } from "@/services/ordersService";
 import { splitOrderTrips } from "@/services/tripsService";
-import { getUsers } from "@/services/usersService";
-import { TruckTripItem } from "../components/orders/approval/TripTruckRow";
+import { getUsers, User } from "@/services/usersService";
+import type { TruckTripItem } from "../components/orders/approval/TripTruckRow";
+import { Address } from "@/components/orders/list/types";
+import { getApiErrorMessage } from "@/utils/errorUtils";
+
+interface ApprovalOrderItem {
+  name?: string;
+  quantity?: number;
+  unit?: string;
+}
+
+export interface ApprovalDelivery {
+  id?: string;
+  address?: Address;
+  quantity?: number;
+  totalTons?: number;
+  unit?: string;
+}
+
+export interface OrderApprovalOrder {
+  id: string;
+  orderNumber: number;
+  deliveryType: string;
+  items?: ApprovalOrderItem[];
+  deliveries?: ApprovalDelivery[];
+  deliveryAddress?: Address;
+  totalTons?: number;
+  pendingBalance?: number;
+  comments?: string;
+  userNames?: string;
+  userLastNames?: string;
+  userPhone?: string;
+  userEmail?: string;
+  paymentMethod?: string;
+  receiptUrl?: string;
+  transferReceipt?: string;
+  receiptImage?: string;
+  bankReferenceNumber?: string;
+}
 
 export interface DeliveryPlanState {
   id?: string;
   index: number;
   addressDescription: string;
   recipientName?: string;
-  destinationAddress?: any;
+  destinationAddress?: Address;
   quantityFundas: number;
   totalTons: number;
   trucks: TruckTripItem[];
@@ -18,8 +55,8 @@ export interface DeliveryPlanState {
 
 export function useOrderApproval(orderId: string) {
   const router = useRouter();
-  const [order, setOrder] = useState<any>(null);
-  const [drivers, setDrivers] = useState<any[]>([]);
+  const [order, setOrder] = useState<OrderApprovalOrder | null>(null);
+  const [drivers, setDrivers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -36,13 +73,13 @@ export function useOrderApproval(orderId: string) {
           getUsers({ userType: "driver" }),
         ]);
 
-        const orderData = orderRes.order || orderRes.data || orderRes;
+        const orderData: OrderApprovalOrder = orderRes.order || orderRes.data || orderRes;
         setOrder(orderData);
 
         const allUsers = Array.isArray(usersRes) ? usersRes : usersRes.users || [];
         setDrivers(allUsers);
 
-        const rawDeliveries = orderData.deliveries && orderData.deliveries.length > 0
+        const rawDeliveries: ApprovalDelivery[] = orderData.deliveries && orderData.deliveries.length > 0
           ? orderData.deliveries
           : [
               {
@@ -54,9 +91,9 @@ export function useOrderApproval(orderId: string) {
             ];
 
         const orderTotalTons = Number(orderData.totalTons || orderData.pendingBalance) || 0;
-        const totalDeliveriesQty = rawDeliveries.reduce((sum: number, d: any) => sum + (Number(d.quantity) || 0), 0);
+        const totalDeliveriesQty = rawDeliveries.reduce((sum, d) => sum + (Number(d.quantity) || 0), 0);
 
-        const initialPlan: DeliveryPlanState[] = rawDeliveries.map((del: any, idx: number) => {
+        const initialPlan: DeliveryPlanState[] = rawDeliveries.map((del, idx) => {
           const qtyFundas = Number(del.quantity) || 0;
 
           // Las toneladas provienen del backend (del.totalTons u orderTotalTons oficial)
@@ -96,7 +133,7 @@ export function useOrderApproval(orderId: string) {
         });
 
         setDeliveriesPlan(initialPlan);
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Error al cargar datos de aprobación:", err);
         setErrorMessage("No se pudo cargar la información de la orden.");
       } finally {
@@ -198,9 +235,9 @@ export function useOrderApproval(orderId: string) {
       setTimeout(() => {
         router.push("/admin");
       }, 1500);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error al aprobar orden y generar viajes:", err);
-      setErrorMessage(err.response?.data?.message || err.message || "Error al procesar la aprobación.");
+      setErrorMessage(getApiErrorMessage(err, "Error al procesar la aprobación."));
     } finally {
       setSaving(false);
     }

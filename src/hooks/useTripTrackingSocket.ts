@@ -42,9 +42,10 @@ export function useTripTrackingSocket({ tripId, initialLocation }: UseTripTracki
         setIsLive(true);
         if (data.heading !== undefined) setHeading(data.heading);
 
-        const targetLat = (data as any).lat ?? (data as any).latitude;
-        const targetLng = (data as any).lng ?? (data as any).longitude;
-        const target = { lat: targetLat, lng: targetLng };
+        const targetLat = data.lat ?? data.latitude;
+        const targetLng = data.lng ?? data.longitude;
+        if (targetLat === undefined || targetLng === undefined) return;
+        const target = { lat: Number(targetLat), lng: Number(targetLng) };
         if (!currentPosRef.current) {
           currentPosRef.current = target;
           setCurrentLocation(target);

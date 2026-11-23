@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import { GoogleMap, Marker, InfoWindow, Polyline, useLoadScript } from '@react-google-maps/api';
+import type { Libraries } from '@react-google-maps/api';
 import { calculateTripEstimate, WAREHOUSE_LOCATION } from '@/utils/tripEstimate';
 import { useTripRoute } from '@/hooks/useTripRoute';
 import { useTripTrackingSocket } from '@/hooks/useTripTrackingSocket';
@@ -11,7 +12,7 @@ const defaultContainerStyle = {
   height: '320px',
   borderRadius: '10px',
 };
-const libraries = ['places'] as any;
+const libraries: Libraries = ['places'];
 
 interface DeliveryDetails {
   clientName: string;
@@ -28,16 +29,18 @@ interface DeliveryAddress {
   additionalInfo?: string;
 }
 
+interface DeliveryItem {
+  address: DeliveryAddress;
+  userId?: string;
+  userNames?: string;
+  userLastNames?: string;
+  userPhone?: string;
+}
+
 interface TripMapProps {
   tripId?: string;
   driverLocation?: { lat: number; lng: number } | null;
-  deliveries?: {
-    address: DeliveryAddress;
-    userId?: string;
-    userNames?: string;
-    userLastNames?: string;
-    userPhone?: string;
-  }[];
+  deliveries?: DeliveryItem[];
   driverInfo?: { names: string; phone?: string } | null;
   height?: string;
 }
@@ -120,7 +123,7 @@ const TripMap: React.FC<TripMapProps> = ({
     );
   }
 
-  const handleDeliveryClick = (delivery: any) => {
+  const handleDeliveryClick = (delivery: DeliveryItem) => {
     const name = delivery.userNames || delivery.userLastNames
       ? `${delivery.userNames || ''} ${delivery.userLastNames || ''}`.trim()
       : 'Cliente';

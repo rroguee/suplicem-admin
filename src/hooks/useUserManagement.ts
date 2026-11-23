@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { getUsers, activeOrInactiveUser, User } from '@/services/usersService';
 import { UserRoleFilter, UserStatusFilter } from '@/components/tables/users/UserFilterChips';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 export type { AlertConfig } from '@/components/CustomAlert';
 
 const ITEMS_PER_PAGE = 8;
@@ -107,7 +108,7 @@ export function useUserManagement() {
     } finally {
       setLoading(false);
     }
-  }, [roleFilter, statusFilter, debouncedSearch, currentPage]);
+  }, [roleFilter, statusFilter, debouncedSearch, currentPage, showAlert]);
 
   useEffect(() => {
     fetchUsers();
@@ -161,12 +162,12 @@ export function useUserManagement() {
               message: 'Error al cambiar el estado del usuario: ' + (response?.message || 'Desconocido'),
             });
           }
-        } catch (err: any) {
+        } catch (err: unknown) {
           console.error('Error changing user status:', err);
           showAlert({
             type: 'error',
             title: 'Error',
-            message: 'No se pudo cambiar el estado del usuario. ' + (err.response?.data?.message || err.message),
+            message: 'No se pudo cambiar el estado del usuario. ' + getApiErrorMessage(err, 'Error desconocido'),
           });
         } finally {
           setLoading(false);

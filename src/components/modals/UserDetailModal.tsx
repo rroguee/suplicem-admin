@@ -15,7 +15,6 @@ import {
   Phone,
   Copy,
   Check,
-  ExternalLink,
   Truck,
   MapPin,
   Briefcase,
