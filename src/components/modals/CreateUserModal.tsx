@@ -1,18 +1,13 @@
 "use client";
 
 import React from "react";
-import dynamic from "next/dynamic";
 import { Modal } from "@/components/ui/modal";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
 import { useCreateUserModal } from "@/hooks/useCreateUserModal";
 import { Eye, EyeOff, AlertCircle } from "lucide-react";
-
-const AddressPicker = dynamic(() => import("@/hooks/AddressPicker"), {
-  ssr: false,
-  loading: () => <div className="h-10 w-full animate-pulse rounded-lg bg-gray-100 dark:bg-gray-800" />,
-});
+import { CreateUserAddressesSection } from "./CreateUserAddressesSection";
 
 interface Props {
   isOpen: boolean;
@@ -39,7 +34,11 @@ export const CreateUserModal: React.FC<Props> = ({ isOpen, onClose, onSuccess })
     setPassword,
     showPassword,
     setShowPassword,
-    setClientAddress,
+    addresses,
+    addAddress,
+    removeAddress,
+    updateAddressPlace,
+    updateAddressInfo,
     vehicle,
     setVehicle,
     loading,
@@ -171,10 +170,13 @@ export const CreateUserModal: React.FC<Props> = ({ isOpen, onClose, onSuccess })
           </div>
 
           {userType === "client" && (
-            <div>
-              <Label>Dirección Inicial de Entrega (Opcional)</Label>
-              <AddressPicker onPlaceSelected={(place) => setClientAddress(place)} />
-            </div>
+            <CreateUserAddressesSection
+              addresses={addresses}
+              onAddAddress={addAddress}
+              onRemoveAddress={removeAddress}
+              onUpdatePlace={updateAddressPlace}
+              onUpdateInfo={updateAddressInfo}
+            />
           )}
 
           {userType === "driver" && !isSeller && (

@@ -1,15 +1,12 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { ServiceOrder, EditableDelivery } from '../types';
-import { getUserById, updateUserAddresses } from '@/services/usersService';
-import {
-  getOrderTracking,
-  completePickupOrder,
-  updateOrderDeliveries,
-} from '@/services/ordersService';
-import { NewAddressFormState } from '../modals/OrderAddAddressModal';
+import { getUserById } from '@/services/usersService';
+import { completePickupOrder, updateOrderDeliveries } from '@/services/ordersService';
 import { useOrderTripsPlanning } from './useOrderTripsPlanning';
+import { useOrderTracking } from './useOrderTracking';
+import { useOrderAddressEditor } from './useOrderAddressEditor';
 
 interface UseOrderDetailModalProps {
   fetchOrders: () => Promise<void>;
@@ -30,66 +27,22 @@ export function useOrderDetailModal({
   const [editedDeliveries, setEditedDeliveries] = useState<EditableDelivery[]>([]);
   const [originalDeliveries, setOriginalDeliveries] = useState<EditableDelivery[]>([]);
   const [clientAddresses, setClientAddresses] = useState<any[]>([]);
-  const [orderTracking, setOrderTracking] = useState<any>(null);
-
-  const [isAddingNewAddress, setIsAddingNewAddress] = useState(false);
-  const [newAddressData, setNewAddressData] = useState<NewAddressFormState>({
-    description: '',
-    recipientName: '',
-    recipientDocument: '',
-    recipientDocumentType: 'Cédula',
-    additionalInfo: '',
-    placeId: '',
-    latitude: 0,
-    longitude: 0,
-    saveToProfile: true,
-  });
 
   const tripsPlanning = useOrderTripsPlanning();
 
-  const fetchOrderTrackingData = useCallback(async (orderId: string) => {
-    try {
-      const res = await getOrderTracking(orderId);
-      if (res?.success) {
-        const nextTracking = res.tracking || res;
-        setOrderTracking((prev: any) => {
-          const prevLoc = prev?.tracking?.location || prev?.location;
-          const nextLoc = nextTracking?.tracking?.location || nextTracking?.location;
-          if (
-            prevLoc &&
-            nextLoc &&
-            Number(prevLoc.latitude || prevLoc.lat) === Number(nextLoc.latitude || nextLoc.lat) &&
-            Number(prevLoc.longitude || prevLoc.lng) === Number(nextLoc.longitude || nextLoc.lng)
-          ) {
-            return prev;
-          }
-          return nextTracking;
-        });
-      }
-    } catch (err) {
-      console.error('Error fetching order tracking:', err);
-    }
-  }, []);
+  const { orderTracking, setOrderTracking, fetchOrderTrackingData } = useOrderTracking(
+    selectedOrder?.id,
+    selectedOrder?.status,
+    isDetailModalOpen
+  );
 
-  // Polling automático en tiempo real
-  useEffect(() => {
-    if (!isDetailModalOpen || !selectedOrder?.id) return;
-
-    const terminalStatuses = ['delivered', 'completed', 'canceled', 'rejected'];
-    if (terminalStatuses.includes(selectedOrder.status)) return;
-
-    let isTrackingInFlight = false;
-    const intervalId = setInterval(() => {
-      if (typeof document !== 'undefined' && document.visibilityState === 'visible' && !isTrackingInFlight) {
-        isTrackingInFlight = true;
-        Promise.resolve(fetchOrderTrackingData(selectedOrder.id)).finally(() => {
-          isTrackingInFlight = false;
-        });
-      }
-    }, 15_000);
-
-    return () => clearInterval(intervalId);
-  }, [isDetailModalOpen, selectedOrder?.id, selectedOrder?.status, fetchOrderTrackingData]);
+  const addressEditor = useOrderAddressEditor({
+    selectedOrder,
+    clientAddresses,
+    setClientAddresses,
+    setEditedDeliveries,
+    showAlert,
+  });
 
   const handleViewDetails = async (order: ServiceOrder) => {
     setSelectedOrder(order);
@@ -151,53 +104,6 @@ export function useOrderDetailModal({
     setOriginalDeliveries(initialDeliveries);
   };
 
-  const handleUpdateDeliveryAddress = (address: any) => {
-    setEditedDeliveries((prev) =>
-      prev.map((d) => ({
-        ...d,
-        address,
-      }))
-    );
-  };
-
-  const handleSaveNewAddressSubmit = async () => {
-    if (!newAddressData.description || !newAddressData.latitude) {
-      showAlert({ type: 'warning', title: 'Dirección Incompleta', message: 'Selecciona una dirección válida del mapa.' });
-      return;
-    }
-
-    const newAddr: any = {
-      description: newAddressData.description,
-      placeId: newAddressData.placeId || `addr-${Date.now()}`,
-      latitude: newAddressData.latitude,
-      longitude: newAddressData.longitude,
-      additionalInfo: newAddressData.additionalInfo,
-      recipientName: newAddressData.recipientName || `${selectedOrder?.userNames || ''} ${selectedOrder?.userLastNames || ''}`.trim(),
-      recipientDocument: newAddressData.recipientDocument,
-      recipientDocumentType: newAddressData.recipientDocumentType,
-    };
-
-    const updatedAddrs = [newAddr, ...clientAddresses];
-    setClientAddresses(updatedAddrs);
-
-    setEditedDeliveries((prev) =>
-      prev.map((d, idx) => ({
-        ...d,
-        address: idx === 0 ? newAddr : d.address,
-        availableAddresses: updatedAddrs,
-      }))
-    );
-
-    if (newAddressData.saveToProfile && selectedOrder?.userId) {
-      updateUserAddresses(selectedOrder.userId, updatedAddrs).catch((err) =>
-        console.error('Error al guardar dirección en perfil:', err)
-      );
-    }
-
-    setIsAddingNewAddress(false);
-    showAlert({ type: 'success', title: 'Dirección Agregada', message: 'Dirección agregada a la entrega.' });
-  };
-
   const handleCancelEditing = useCallback(() => {
     tripsPlanning.resetTripsState();
     setEditedDeliveryType(originalDeliveryType);
@@ -246,17 +152,10 @@ export function useOrderDetailModal({
       }
 
       await tripsPlanning.saveTripsOrAssignments(selectedOrder.id);
-
       showAlert({ type: 'success', title: 'Éxito', message: 'Cambios de la orden guardados correctamente.' });
 
       setSelectedOrder((prev) =>
-        prev
-          ? {
-              ...prev,
-              deliveryType: editedDeliveryType,
-              deliveries: cleanDeliveries,
-            }
-          : prev
+        prev ? { ...prev, deliveryType: editedDeliveryType, deliveries: cleanDeliveries } : prev
       );
 
       setIsEditingDetails(false);
@@ -306,17 +205,17 @@ export function useOrderDetailModal({
     tripForDriver: tripsPlanning.tripForDriver,
     isDriverModalOpen: tripsPlanning.isDriverModalOpen,
     setIsDriverModalOpen: tripsPlanning.setIsDriverModalOpen,
-    isAddingNewAddress,
-    setIsAddingNewAddress,
-    newAddressData,
-    setNewAddressData,
+    isAddingNewAddress: addressEditor.isAddingNewAddress,
+    setIsAddingNewAddress: addressEditor.setIsAddingNewAddress,
+    newAddressData: addressEditor.newAddressData,
+    setNewAddressData: addressEditor.setNewAddressData,
     handleViewDetails,
     closeDetailModal,
     setIsEditingDetails,
     handleCancelEditing,
     handleSaveOrderDetails,
-    handleUpdateDeliveryAddress,
-    handleSaveNewAddressSubmit,
+    handleUpdateDeliveryAddress: addressEditor.handleUpdateDeliveryAddress,
+    handleSaveNewAddressSubmit: addressEditor.handleSaveNewAddressSubmit,
     handleConfirmPlan: tripsPlanning.handleConfirmPlan,
     handleAssignDriverToTrip: tripsPlanning.handleAssignDriverToTrip,
     handleSelectDriverForTrip: tripsPlanning.handleSelectDriverForTrip,

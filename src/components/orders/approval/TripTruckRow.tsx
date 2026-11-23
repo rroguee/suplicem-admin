@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 
 export interface TruckTripItem {
   id: string;
@@ -29,6 +29,28 @@ export const TripTruckRow: React.FC<Props> = ({
   canRemove,
 }) => {
   const estFundas = Math.round((truck.totalTons * 1000) / 42.5);
+  const [localVal, setLocalVal] = useState<string>(String(truck.totalTons));
+
+  useEffect(() => {
+    setLocalVal(String(truck.totalTons));
+  }, [truck.totalTons]);
+
+  const handleInputChange = (val: string) => {
+    setLocalVal(val);
+    if (val === "" || val === ".") return;
+    const num = parseFloat(val);
+    if (!isNaN(num) && num > 0) {
+      onUpdateTons(num);
+    }
+  };
+
+  const handleInputBlur = () => {
+    if (localVal === "" || isNaN(parseFloat(localVal)) || parseFloat(localVal) <= 0) {
+      const fallback = truck.totalTons > 0 ? truck.totalTons : 1;
+      setLocalVal(String(fallback));
+      onUpdateTons(fallback);
+    }
+  };
 
   return (
     <div className="bg-gray-50 dark:bg-gray-800/60 rounded-lg p-4 border border-gray-200 dark:border-gray-700 mb-3">
@@ -67,11 +89,11 @@ export const TripTruckRow: React.FC<Props> = ({
               -1
             </button>
             <input
-              type="number"
-              step="0.5"
-              min="1"
-              value={truck.totalTons}
-              onChange={(e) => onUpdateTons(parseFloat(e.target.value) || 0)}
+              type="text"
+              inputMode="decimal"
+              value={localVal}
+              onChange={(e) => handleInputChange(e.target.value)}
+              onBlur={handleInputBlur}
               className="w-24 px-2 py-1.5 border border-gray-300 dark:border-gray-600 rounded text-center font-bold text-gray-900 dark:text-white bg-white dark:bg-gray-700"
             />
             <button
@@ -95,9 +117,13 @@ export const TripTruckRow: React.FC<Props> = ({
           <select
             value={truck.driverId || ""}
             onChange={(e) => onSelectDriver(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            className={`w-full px-3 py-2 border rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white ${
+              !truck.driverId
+                ? "border-amber-400 dark:border-amber-500 bg-amber-50/40"
+                : "border-gray-300 dark:border-gray-600"
+            }`}
           >
-            <option value="">Disponible en Bolsa (Sin asignar)</option>
+            <option value="">⚠️ Seleccionar Conductor Obligatorio</option>
             {drivers.map((d) => (
               <option key={d.uid} value={d.uid}>
                 {d.names} {d.lastNames}

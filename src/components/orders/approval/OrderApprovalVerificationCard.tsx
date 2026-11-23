@@ -63,16 +63,25 @@ export const OrderApprovalVerificationCard: React.FC<Props> = ({
         )}
       </div>
 
-      {order.comments && (
-        <div className="mt-4 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60">
-          <p className="text-xs font-bold text-amber-800 dark:text-amber-300 uppercase">
-            💬 Comentarios / Instrucciones del Cliente:
-          </p>
-          <p className="text-sm text-amber-900 dark:text-amber-200 mt-1">
-            {order.comments}
-          </p>
-        </div>
-      )}
+      {(() => {
+        // Limpiar prefijo de referencia bancaria si estuviera concatenado en comentarios
+        const cleanComments = order.comments
+          ? order.comments.replace(/^Ref Transferencia:\s*[^•\n]+(•\s*)?/i, "").trim()
+          : "";
+
+        if (!cleanComments) return null;
+
+        return (
+          <div className="mt-4 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60">
+            <p className="text-xs font-bold text-amber-800 dark:text-amber-300 uppercase">
+              💬 Comentarios / Instrucciones del Cliente:
+            </p>
+            <p className="text-sm text-amber-900 dark:text-amber-200 mt-1">
+              {cleanComments}
+            </p>
+          </div>
+        );
+      })()}
     </div>
   );
 };

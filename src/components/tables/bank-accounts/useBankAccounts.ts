@@ -55,13 +55,22 @@ export const useBankAccounts = () => {
     openModal();
   };
 
+  const normalizeAccountType = (type?: string): 'savings' | 'checking' | 'current' => {
+    const lower = (type || '').toLowerCase();
+    if (lower.includes('ahorro')) return 'savings';
+    if (lower.includes('corriente')) return 'current';
+    if (lower === 'checking') return 'checking';
+    if (lower === 'savings') return 'savings';
+    return 'current';
+  };
+
   const handleOpenEdit = (account: BankAccount) => {
     setEditingId(account.id);
     setFormData({
       bankName: account.bankName,
       accountHolder: account.accountHolder,
       accountNumber: account.accountNumber,
-      accountType: account.accountType,
+      accountType: normalizeAccountType(account.accountType),
       currency: account.currency,
       routingNumber: account.routingNumber || '',
       swiftCode: account.swiftCode || '',
@@ -88,8 +97,13 @@ export const useBankAccounts = () => {
 
     setIsSaving(true);
     try {
+      const payloadToSend = {
+        ...formData,
+        accountType: normalizeAccountType(formData.accountType),
+      };
+
       if (editingId) {
-        const updated = await updateBankAccount(editingId, formData);
+        const updated = await updateBankAccount(editingId, payloadToSend);
         setAccounts((prev) =>
           prev.map((a) => (a.id === editingId ? { ...a, ...updated } : a))
         );
@@ -99,7 +113,7 @@ export const useBankAccounts = () => {
           message: 'La cuenta bancaria fue actualizada exitosamente.',
         });
       } else {
-        const created = await createBankAccount(formData);
+        const created = await createBankAccount(payloadToSend);
         setAccounts((prev) => [created, ...prev]);
         showAlert({
           type: 'success',
@@ -108,12 +122,16 @@ export const useBankAccounts = () => {
         });
       }
       closeModal();
-    } catch (error) {
+    } catch (error: any) {
       console.error('[handleSave] Error:', error);
+      const serverMsg =
+        error.response?.data?.errors?.[0]?.message ||
+        error.response?.data?.message ||
+        'Ocurrió un error al guardar la cuenta bancaria.';
       showAlert({
         type: 'error',
-        title: 'Error',
-        message: 'Ocurrió un error al guardar la cuenta bancaria.',
+        title: 'Error al guardar',
+        message: serverMsg,
       });
     } finally {
       setIsSaving(false);

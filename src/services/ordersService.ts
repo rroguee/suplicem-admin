@@ -73,6 +73,7 @@ export interface CreateOrderPayload {
   }[];
   paymentMethod?: "transfer" | "credit";
   bankAccountId?: string;
+  bankReferenceNumber?: string;
   creditNote?: string;
   comments?: string;
 }

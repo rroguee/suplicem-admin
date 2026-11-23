@@ -2,6 +2,14 @@ import { useState, useContext } from "react";
 import { AuthContext } from "@/context/authContext";
 import { createUserAccount, CreateUserPayload } from "@/services/usersService";
 
+export interface ClientAddressItem {
+  placeId: string;
+  description: string;
+  latitude: number;
+  longitude: number;
+  additionalInfo?: string;
+}
+
 export function useCreateUserModal(onSuccess: () => void, onClose: () => void) {
   const { user: authUser } = useContext(AuthContext);
   const isSeller = authUser?.userType === "seller";
@@ -14,7 +22,7 @@ export function useCreateUserModal(onSuccess: () => void, onClose: () => void) {
   const [userType, setUserType] = useState<"client" | "driver" | "admin" | "seller">("client");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [clientAddress, setClientAddress] = useState<any>(null);
+  const [addresses, setAddresses] = useState<ClientAddressItem[]>([]);
   const [vehicle, setVehicle] = useState({
     brand: "Toyota",
     model: "Dyna",
@@ -25,6 +33,36 @@ export function useCreateUserModal(onSuccess: () => void, onClose: () => void) {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const addAddress = () => {
+    setAddresses((prev) => [
+      ...prev,
+      { placeId: "", description: "", latitude: 0, longitude: 0, additionalInfo: "" },
+    ]);
+  };
+
+  const removeAddress = (index: number) => {
+    setAddresses((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const updateAddressPlace = (
+    index: number,
+    place: { placeId: string; description: string; latitude: number; longitude: number }
+  ) => {
+    setAddresses((prev) => {
+      const next = [...prev];
+      next[index] = { ...next[index], ...place };
+      return next;
+    });
+  };
+
+  const updateAddressInfo = (index: number, additionalInfo: string) => {
+    setAddresses((prev) => {
+      const next = [...prev];
+      next[index] = { ...next[index], additionalInfo };
+      return next;
+    });
+  };
+
   const resetForm = () => {
     setNames("");
     setLastNames("");
@@ -33,7 +71,7 @@ export function useCreateUserModal(onSuccess: () => void, onClose: () => void) {
     setPhone("");
     setPassword("");
     setUserType("client");
-    setClientAddress(null);
+    setAddresses([]);
     setErrorMessage(null);
   };
 
@@ -81,8 +119,11 @@ export function useCreateUserModal(onSuccess: () => void, onClose: () => void) {
       sellerId: isSeller ? authUser?.uid : undefined,
     };
 
-    if (userType === "client" && clientAddress?.description) {
-      payload.addresses = [clientAddress];
+    if (userType === "client") {
+      const validAddresses = addresses.filter((a) => a.placeId && a.description);
+      if (validAddresses.length > 0) {
+        payload.addresses = validAddresses;
+      }
     }
 
     if (userType === "driver" && !isSeller) {
@@ -129,8 +170,11 @@ export function useCreateUserModal(onSuccess: () => void, onClose: () => void) {
     setPassword,
     showPassword,
     setShowPassword,
-    clientAddress,
-    setClientAddress,
+    addresses,
+    addAddress,
+    removeAddress,
+    updateAddressPlace,
+    updateAddressInfo,
     vehicle,
     setVehicle,
     loading,
