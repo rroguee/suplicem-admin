@@ -12,16 +12,16 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  experimental: {
-    optimizePackageImports: ["lucide-react", "apexcharts", "@fullcalendar/react"],
-    turbo: {
-      rules: {
-        "*.svg": {
-          loaders: ["@svgr/webpack"],
-          as: "*.js",
-        },
+  turbopack: {
+    rules: {
+      "*.svg": {
+        loaders: ["@svgr/webpack"],
+        as: "*.js",
       },
     },
+  },
+  experimental: {
+    optimizePackageImports: ["lucide-react", "apexcharts", "@fullcalendar/react"],
   },
   webpack(config) {
     config.module.rules.push({
