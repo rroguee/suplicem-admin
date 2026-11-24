@@ -47,13 +47,13 @@ export const TripOrdersList: React.FC<TripOrdersListProps> = ({ orders = [] }) =
                 <div className="p-3 bg-gray-50/70 dark:bg-gray-800/80 border-t border-gray-100 dark:border-gray-700 text-xs space-y-2">
                   <div>
                     <p className="font-semibold text-gray-700 dark:text-gray-300">Materiales:</p>
-                    {order.items?.map((it, i) => (
+                    {order.items?.map((it: { name: string; quantity: number; unit: string }, i: number) => (
                       <p key={i} className="text-gray-500 pl-2">• {it.name}: {it.quantity} {it.unit}</p>
                     ))}
                   </div>
                   <div>
                     <p className="font-semibold text-gray-700 dark:text-gray-300">Entregas:</p>
-                    {order.deliveries?.map((d, di) => (
+                    {order.deliveries?.map((d: { address?: { description: string }; status: string }, di: number) => (
                       <div key={di} className="flex items-start gap-1.5 text-gray-500 pl-2 mt-0.5">
                         <MapPin className="w-3.5 h-3.5 text-sky-500 shrink-0 mt-0.5" />
                         <span>{d.address?.description} ({d.status === 'delivered' ? '✅ Entregado' : 'Pendiente'})</span>
