@@ -13,7 +13,6 @@ interface OrdersTableRowProps {
   onApprove: (order: ServiceOrder) => void;
   onReject: (orderId: string) => void;
   onViewDetails: (order: ServiceOrder) => void;
-  onPlanTrips: (order: ServiceOrder) => void;
   onOpenReceipt: (imageUrl: string, orderNumber: number | string) => void;
 }
 
@@ -23,7 +22,6 @@ export const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
   onApprove,
   onReject,
   onViewDetails,
-  onPlanTrips,
   onOpenReceipt,
 }) => {
   const calculateTotal = (items: ServiceOrder['items']) =>
@@ -225,7 +223,6 @@ export const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
           onApprove={onApprove}
           onReject={onReject}
           onViewDetails={onViewDetails}
-          onPlanTrips={onPlanTrips}
         />
       </td>
     </tr>

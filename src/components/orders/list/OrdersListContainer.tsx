@@ -80,10 +80,6 @@ export default function OrdersListContainer() {
         onApprove={list.handleApproveOrder}
         onReject={list.handleRejectOrder}
         onViewDetails={list.handleViewDetails}
-        onPlanTrips={(order) => {
-          list.setOrderForPlanning(order);
-          list.setIsPlannerOpen(true);
-        }}
         onOpenReceipt={list.handleOpenReceipt}
       />
 

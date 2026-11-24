@@ -17,7 +17,7 @@ import {
 import { Modal } from "@/components/ui/modal";
 import { useConfirmDelete } from "../interactions/useDeleteForm";
 import { formatCurrency } from "../interactions/formatCurrency";
-import { getProducts } from "@/services/productsService";
+import { getProducts, deleteProduct } from "@/services/productsService";
 
 interface Product {
   id: string | number;
@@ -58,7 +58,14 @@ const ProductListTable = () => {
     requestDelete,
     confirmDelete,
     cancelDelete,
-  } = useConfirmDelete<Product>({ items: products, setItems: setProducts });
+    isDeleting,
+  } = useConfirmDelete<Product>({
+    items: products,
+    setItems: setProducts,
+    onDelete: async (product) => {
+      await deleteProduct(product.id);
+    },
+  });
 
   return (
     <div className="space-y-4">
@@ -86,11 +93,11 @@ const ProductListTable = () => {
             Esta acción no se puede deshacer.
           </p>
           <div className="flex justify-end gap-3">
-            <Button size="sm" variant="outline" onClick={cancelDelete}>
+            <Button size="sm" variant="outline" onClick={cancelDelete} disabled={isDeleting}>
               Cancelar
             </Button>
-            <Button size="sm" variant="outline" onClick={confirmDelete}>
-              Eliminar
+            <Button size="sm" variant="outline" onClick={confirmDelete} disabled={isDeleting}>
+              {isDeleting ? "Eliminando..." : "Eliminar"}
             </Button>
           </div>
         </div>

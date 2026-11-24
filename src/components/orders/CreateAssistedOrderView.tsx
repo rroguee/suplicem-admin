@@ -18,7 +18,7 @@ export const CreateAssistedOrderView: React.FC = () => {
   const { alertConfig, showSuccess, showError, closeAlert } = useCustomAlert();
 
   const orderState = useAssistedOrder(null, () => {
-    router.push("/admin");
+    router.push("/admin/orders");
   }, initialClientId);
 
   const handleSend = async () => {

@@ -168,6 +168,9 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
             <p><span className="font-semibold">Fecha:</span> {new Date(selectedOrder.createdAt).toLocaleDateString()}</p>
             <p><span className="font-semibold">Total:</span> <strong className="text-gray-900 dark:text-white text-sm tabular-nums">{formatRD(calculateTotal(selectedOrder.items))}</strong></p>
             <p><span className="font-semibold">Método Pago:</span> <span className="capitalize font-medium">{selectedOrder.paymentMethod === 'credit' ? 'Crédito' : 'Transferencia'}</span></p>
+            {selectedOrder.bankReferenceNumber && (
+              <p><span className="font-semibold">Ref. Bancaria:</span> <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">{selectedOrder.bankReferenceNumber}</span></p>
+            )}
             {(selectedOrder.receiptUrl || selectedOrder.transferReceipt) && (
               <button
                 type="button"

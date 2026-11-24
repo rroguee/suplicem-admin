@@ -53,6 +53,7 @@ export interface ServiceOrder {
   deliveredTons?: number;
   pendingBalance?: number;
   paymentMethod?: 'transfer' | 'credit' | string;
+  bankReferenceNumber?: string;
   receiptUrl?: string;
   transferReceipt?: string;
   aiRiskFlag?: boolean;

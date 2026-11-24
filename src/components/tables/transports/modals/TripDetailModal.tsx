@@ -5,7 +5,11 @@ import dynamic from 'next/dynamic';
 import { Modal } from '@/components/ui/modal';
 import Button from '@/components/ui/button/Button';
 import Badge from '@/components/ui/badge/Badge';
-import { User, Phone, MapPin, ChevronDown, ChevronUp } from 'lucide-react';
+import CustomAlert from '@/components/CustomAlert';
+import { useCustomAlert } from '@/hooks/useCustomAlert';
+import { CancelTripModal } from './CancelTripModal';
+import { TripOrdersList } from './TripOrdersList';
+import { User, Phone } from 'lucide-react';
 import { Trip } from '../types';
 
 const TripMap = dynamic(() => import('@/components/TripMap'), {
@@ -20,6 +24,9 @@ interface TripDetailModalProps {
   driverLocation: { lat: number; lng: number } | null;
   loading: boolean;
   error: string | null;
+  onForceCompleteTrip?: (tripId: string) => Promise<{ success: boolean; message?: string }>;
+  onCancelTrip?: (tripId: string, reason: string) => Promise<{ success: boolean; message?: string }>;
+  actionLoading?: boolean;
 }
 
 const TRACKING_STEPS = ['Pendiente de iniciar', 'En camino', 'Completado'];
@@ -31,8 +38,64 @@ export const TripDetailModal: React.FC<TripDetailModalProps> = ({
   driverLocation,
   loading,
   error,
+  onForceCompleteTrip,
+  onCancelTrip,
+  actionLoading = false,
 }) => {
-  const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+  const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
+  const { alertConfig, showAlert, showSuccess, showError, closeAlert } = useCustomAlert();
+
+  const canManageTrip = Boolean(
+    trip &&
+    trip.status !== 'completed' &&
+    trip.status !== 'canceled' &&
+    onForceCompleteTrip &&
+    onCancelTrip
+  );
+
+  const handleConfirmComplete = () => {
+    if (!trip || !onForceCompleteTrip) return;
+    showAlert({
+      type: 'warning',
+      title: 'Completar Entrega Directamente',
+      message: `¿Estás seguro de marcar el viaje ${trip.tripNumber} como completado y entregado? Esta acción actualizará los balances de entrega de las órdenes asociadas.`,
+      confirmText: 'Sí, Completar Entrega',
+      cancelText: 'Cancelar',
+      onConfirm: async () => {
+        closeAlert();
+        const res = await onForceCompleteTrip(trip.id);
+        if (res.success) {
+          showSuccess({
+            title: 'Viaje Completado',
+            message: 'El viaje ha sido completado y entregado exitosamente.',
+          });
+        } else {
+          showError({
+            title: 'Error',
+            message: res.message || 'No se pudo completar el viaje.',
+          });
+        }
+      },
+      onCancel: closeAlert,
+    });
+  };
+
+  const handleCancelSubmit = async (reason: string) => {
+    if (!trip || !onCancelTrip) return;
+    const res = await onCancelTrip(trip.id, reason);
+    setIsCancelModalOpen(false);
+    if (res.success) {
+      showSuccess({
+        title: 'Viaje Cancelado',
+        message: 'El viaje ha sido cancelado definitivamente y sus órdenes han sido liberadas.',
+      });
+    } else {
+      showError({
+        title: 'Error',
+        message: res.message || 'No se pudo cancelar el viaje.',
+      });
+    }
+  };
 
   const getStepCompleted = (step: string) => {
     if (!trip) return false;
@@ -111,50 +174,7 @@ export const TripDetailModal: React.FC<TripDetailModalProps> = ({
           </div>
 
           {/* Órdenes del Viaje */}
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">
-              Órdenes Despachadas ({trip.orders?.length || 0})
-            </h4>
-            <div className="space-y-2">
-              {trip.orders?.map((order, idx) => {
-                const isExp = expandedIndex === idx;
-                return (
-                  <div key={order.id} className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden">
-                    <div
-                      onClick={() => setExpandedIndex(isExp ? null : idx)}
-                      className="p-3 flex justify-between items-center cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-750"
-                    >
-                      <div>
-                        <span className="text-xs font-bold text-gray-900 dark:text-white">ORD-{order.orderNumber}</span>
-                        <span className="text-xs text-gray-500 ml-2">({order.userNames} {order.userLastNames})</span>
-                      </div>
-                      {isExp ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
-                    </div>
-
-                    {isExp && (
-                      <div className="p-3 bg-gray-50/70 dark:bg-gray-800/80 border-t border-gray-100 dark:border-gray-700 text-xs space-y-2">
-                        <div>
-                          <p className="font-semibold text-gray-700 dark:text-gray-300">Materiales:</p>
-                          {order.items?.map((it, i) => (
-                            <p key={i} className="text-gray-500 pl-2">• {it.name}: {it.quantity} {it.unit}</p>
-                          ))}
-                        </div>
-                        <div>
-                          <p className="font-semibold text-gray-700 dark:text-gray-300">Entregas:</p>
-                          {order.deliveries?.map((d, di) => (
-                            <div key={di} className="flex items-start gap-1.5 text-gray-500 pl-2 mt-0.5">
-                              <MapPin className="w-3.5 h-3.5 text-sky-500 shrink-0 mt-0.5" />
-                              <span>{d.address?.description} ({d.status === 'delivered' ? '✅ Entregado' : 'Pendiente'})</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <TripOrdersList orders={trip.orders} />
 
           {/* Mapa GPS */}
           <div>
@@ -178,14 +198,66 @@ export const TripDetailModal: React.FC<TripDetailModalProps> = ({
               />
             </div>
           </div>
+          {/* PIN de Entrega (Seguridad) */}
+          {trip.deliveryPin && (
+            <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 flex items-center justify-between text-xs">
+              <span className="font-semibold text-gray-700 dark:text-gray-300">🔐 PIN de Entrega (Seguridad):</span>
+              <span className="font-mono font-bold text-gray-900 dark:text-white text-sm tracking-wider">{trip.deliveryPin}</span>
+            </div>
+          )}
+
+          {/* Motivo de Cancelación */}
+          {trip.cancellationReason && (
+            <div className="p-3 bg-rose-50 dark:bg-rose-950/40 rounded-xl border border-rose-200 dark:border-rose-900/60 text-xs text-rose-800 dark:text-rose-300">
+              <p className="font-bold">Motivo de Cancelación:</p>
+              <p className="mt-0.5">{trip.cancellationReason}</p>
+              {(trip as any).canceledAt && (
+                <p className="mt-1 text-[11px] opacity-80">Fecha: {new Date((trip as any).canceledAt).toLocaleString()}</p>
+              )}
+            </div>
+          )}
         </div>
       )}
 
-      <div className="flex justify-end pt-4 mt-4 border-t border-gray-100 dark:border-gray-800">
-        <Button size="sm" variant="outline" onClick={onClose}>
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-4 mt-4 border-t border-gray-100 dark:border-gray-800">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          {canManageTrip && (
+            <>
+              <Button
+                size="sm"
+                className="bg-emerald-600 hover:bg-emerald-700 text-white w-full sm:w-auto text-xs"
+                onClick={handleConfirmComplete}
+                disabled={actionLoading}
+              >
+                ✅ Completar Entrega
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="text-rose-600 border-rose-300 hover:bg-rose-50 dark:border-rose-800 dark:hover:bg-rose-950/40 w-full sm:w-auto text-xs"
+                onClick={() => setIsCancelModalOpen(true)}
+                disabled={actionLoading}
+              >
+                🛑 Cancelar Viaje
+              </Button>
+            </>
+          )}
+        </div>
+        <Button size="sm" variant="outline" onClick={onClose} disabled={actionLoading} className="w-full sm:w-auto text-xs">
           Cerrar
         </Button>
       </div>
+
+      <CustomAlert {...alertConfig} />
+
+      {isCancelModalOpen && (
+        <CancelTripModal
+          isOpen={isCancelModalOpen}
+          onClose={() => setIsCancelModalOpen(false)}
+          onConfirm={handleCancelSubmit}
+          loading={actionLoading}
+        />
+      )}
     </Modal>
   );
 };
