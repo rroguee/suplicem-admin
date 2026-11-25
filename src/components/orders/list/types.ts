@@ -54,9 +54,16 @@ export interface ServiceOrder {
   pendingBalance?: number;
   paymentMethod?: 'transfer' | 'credit' | string;
   bankReferenceNumber?: string;
+  creditNote?: string;
   receiptUrl?: string;
   transferReceipt?: string;
   aiRiskFlag?: boolean;
+  isAssisted?: boolean;
+  createdByName?: string;
+  createdByRole?: 'seller' | 'admin';
+  createdByPhone?: string;
+  createdBySellerId?: string;
+  createdByAdminId?: string;
 }
 
 export interface EditableDelivery {

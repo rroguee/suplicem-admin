@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Truck, Store, MapPin, Phone, ShieldAlert, FileText } from 'lucide-react';
+import { Truck, Store, MapPin, Phone, ShieldAlert, FileText, Briefcase } from 'lucide-react';
 import { ServiceOrder } from './types';
 import { OrdersRowActions } from './OrdersRowActions';
 import { formatRD } from '@/utils/currencyUtils';
@@ -116,6 +116,17 @@ export const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
             <Phone className="w-2.5 h-2.5" />
             <span>{order.userPhone}</span>
           </a>
+        )}
+        {order.isAssisted && (
+          <div className="mt-1">
+            <span
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800"
+              title={`Pedido asistido registrado por ${order.createdByName || 'personal autorizado'}`}
+            >
+              <Briefcase className="w-2.5 h-2.5" />
+              <span>Asistido: {order.createdByName || (order.createdByRole === 'seller' ? 'Vendedor' : 'Admin')}</span>
+            </span>
+          </div>
         )}
       </td>
 

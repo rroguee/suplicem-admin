@@ -27,6 +27,24 @@ export const OrderApprovalVerificationCard: React.FC<Props> = ({
           <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mt-1">
             👤 {clientName}
           </p>
+          {order.isAssisted && (
+            <div className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs">
+              <span className="font-bold text-indigo-700 dark:text-indigo-300">
+                🤝 Venta Asistida ({order.createdByRole === "seller" ? "Vendedor" : "Admin"}):
+              </span>
+              <span className="font-semibold text-gray-900 dark:text-white">
+                {order.createdByName || "Personal Autorizado"}
+              </span>
+              {order.createdByPhone && (
+                <a
+                  href={`tel:${order.createdByPhone}`}
+                  className="text-indigo-600 dark:text-indigo-400 hover:underline ml-1 font-medium"
+                >
+                  📞 {order.createdByPhone}
+                </a>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
@@ -47,6 +65,16 @@ export const OrderApprovalVerificationCard: React.FC<Props> = ({
             <p className="text-xs font-medium text-gray-600 dark:text-gray-300 mt-1">
               Ref. Bancaria: <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">{order.bankReferenceNumber}</span>
             </p>
+          )}
+          {order.paymentMethod === "credit" && order.creditNote && (
+            <div className="mt-2 p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60">
+              <span className="text-xs font-bold text-amber-800 dark:text-amber-300 uppercase">
+                🤝 Condición / Observación del Crédito:
+              </span>
+              <p className="text-sm text-amber-900 dark:text-amber-200 mt-0.5">
+                {order.creditNote}
+              </p>
+            </div>
           )}
         </div>
 
