@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useContext } from 'react';
 import dynamic from 'next/dynamic';
 import { Modal } from '@/components/ui/modal';
 import Button from '@/components/ui/button/Button';
@@ -9,6 +9,8 @@ import { User } from '@/services/usersService';
 import { OrderTripsProgressCard, TripItem } from '../../logistics/OrderTripsProgressCard';
 import { formatRD } from '@/utils/currencyUtils';
 import { OrderDeliveriesEditSection } from './OrderDeliveriesEditSection';
+import { AuthContext } from '@/context/authContext';
+import { isAssistedOrder, isAssistedOrderCreator } from '@/utils/orderAssistedUtils';
 
 const TripMap = dynamic(() => import('@/components/TripMap'), {
   ssr: false,
@@ -64,7 +66,11 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
   onCompletePickup,
   loading,
 }) => {
+  const { user: authUser } = useContext(AuthContext);
+
   if (!selectedOrder) return null;
+
+  const shouldShowAssisted = isAssistedOrder(selectedOrder) && !isAssistedOrderCreator(authUser, selectedOrder);
 
   const calculateTotal = (items: ServiceOrder['items']) =>
     (items || []).reduce((acc, item) => acc + (item.subtotal || 0), 0);
@@ -126,7 +132,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
               ) : 'No disponible'}
             </p>
 
-            {selectedOrder.isAssisted && (
+            {shouldShowAssisted && (
               <div className="my-2 p-2.5 rounded-lg bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold text-indigo-800 dark:text-indigo-300 uppercase tracking-wide">

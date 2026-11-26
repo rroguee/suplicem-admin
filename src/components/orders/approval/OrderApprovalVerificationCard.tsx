@@ -1,4 +1,6 @@
-import React from "react";
+import React, { useContext } from "react";
+import { AuthContext } from "@/context/authContext";
+import { isAssistedOrder, isAssistedOrderCreator } from "@/utils/orderAssistedUtils";
 
 interface Props {
   order: any;
@@ -9,8 +11,10 @@ export const OrderApprovalVerificationCard: React.FC<Props> = ({
   order,
   onViewReceipt,
 }) => {
+  const { user: authUser } = useContext(AuthContext);
   const hasReceipt = Boolean(order.receiptUrl || order.transferReceipt || order.receiptImage);
   const clientName = `${order.userNames || ""} ${order.userLastNames || ""}`.trim() || "Cliente no especificado";
+  const showAssistedNotice = isAssistedOrder(order) && !isAssistedOrderCreator(authUser, order);
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 shadow-sm mb-6">
@@ -27,7 +31,7 @@ export const OrderApprovalVerificationCard: React.FC<Props> = ({
           <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mt-1">
             👤 {clientName}
           </p>
-          {order.isAssisted && (
+          {showAssistedNotice && (
             <div className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs">
               <span className="font-bold text-indigo-700 dark:text-indigo-300">
                 🤝 Venta Asistida ({order.createdByRole === "seller" ? "Vendedor" : "Admin"}):
