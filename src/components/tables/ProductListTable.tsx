@@ -103,27 +103,27 @@ const ProductListTable = () => {
         </div>
       </Modal>
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03]">
+      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700/80 dark:bg-gray-800 shadow-xs">
         <div className="max-w-full overflow-x-auto">
           <div className="min-w-[768px]">
             <Table>
-              <TableHeader className="border-b border-gray-100 dark:border-white/[0.05]">
+              <TableHeader className="border-b border-gray-100 dark:border-gray-700">
                 <TableRow>
-                  <TableCell isHeader className="px-5 py-3 text-start text-theme-xs text-gray-500 font-medium">
+                  <TableCell isHeader className="px-5 py-3 text-start text-theme-xs text-gray-500 dark:text-gray-400 font-medium">
                     Nombre
                   </TableCell>
-                  <TableCell isHeader className="px-5 py-3 text-start text-theme-xs text-gray-500 font-medium">
+                  <TableCell isHeader className="px-5 py-3 text-start text-theme-xs text-gray-500 dark:text-gray-400 font-medium">
                     Unidad
                   </TableCell>
-                  <TableCell isHeader className="px-5 py-3 text-start text-theme-xs text-gray-500 font-medium">
+                  <TableCell isHeader className="px-5 py-3 text-start text-theme-xs text-gray-500 dark:text-gray-400 font-medium">
                     Precio Unitario
                   </TableCell>
-                  <TableCell isHeader className="px-5 py-3 text-start text-theme-xs text-gray-500 font-medium">
+                  <TableCell isHeader className="px-5 py-3 text-start text-theme-xs text-gray-500 dark:text-gray-400 font-medium">
                     Acciones
                   </TableCell>
                 </TableRow>
               </TableHeader>
-              <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
+              <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {products.map((product) => {
                   const unitPrice = Number(product.price) || 0;
                   return (
@@ -156,7 +156,7 @@ const ProductListTable = () => {
                           <span className="block text-xs text-gray-400">{(product as any).weightKg} kg/u</span>
                         ) : null}
                       </TableCell>
-                      <TableCell className="px-4 py-3 text-start text-theme-sm text-gray-500">
+                      <TableCell className="px-4 py-3 text-start text-theme-sm text-gray-500 dark:text-gray-300">
                         {formatCurrency(unitPrice)}
                       </TableCell>
                       <TableCell className="px-5 py-4 text-start">

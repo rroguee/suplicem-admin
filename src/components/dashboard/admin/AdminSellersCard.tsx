@@ -13,7 +13,7 @@ interface Props {
 
 export const AdminSellersCard: React.FC<Props> = ({ sellers }) => {
   return (
-    <div className="flex h-full flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+    <div className="flex h-full flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-800/80">
       <div>
         <div className="mb-4 flex items-center justify-between">
           <div>

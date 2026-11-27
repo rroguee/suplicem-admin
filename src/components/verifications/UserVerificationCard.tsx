@@ -41,10 +41,10 @@ export const UserVerificationCard: React.FC<Props> = ({
 
   return (
     <div
-      className={`rounded-2xl border bg-white p-5 shadow-xs transition-all dark:bg-gray-900 ${
+      className={`rounded-2xl border bg-white p-5 shadow-xs transition-all dark:bg-gray-800 ${
         isAiRisk
           ? 'border-red-300 dark:border-red-900/60 ring-1 ring-red-400/20'
-          : 'border-gray-200 dark:border-gray-800'
+          : 'border-gray-200 dark:border-gray-700/80'
       }`}
     >
       {/* Banner de Alerta IA (SynthID / Modificación digital) */}

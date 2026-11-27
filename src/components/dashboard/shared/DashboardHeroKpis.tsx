@@ -22,7 +22,7 @@ export const DashboardHeroKpis: React.FC<Props> = ({ metrics, isGlobal = false }
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {/* Tarjeta 1 - Facturación */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+      <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-800/80">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
             {isGlobal ? "Facturación Global" : "Mi Facturación"}
@@ -43,7 +43,7 @@ export const DashboardHeroKpis: React.FC<Props> = ({ metrics, isGlobal = false }
       </div>
 
       {/* Tarjeta 2 - Cartera de Clientes */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+      <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-800/80">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
             {isGlobal ? "Cartera General" : "Mi Cartera"}
@@ -61,7 +61,7 @@ export const DashboardHeroKpis: React.FC<Props> = ({ metrics, isGlobal = false }
       </div>
 
       {/* Tarjeta 3 - Pedidos en Aprobación */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+      <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-800/80">
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-gray-500">Por Aprobar</span>
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600 dark:bg-orange-950/40 dark:text-orange-400">
@@ -77,7 +77,7 @@ export const DashboardHeroKpis: React.FC<Props> = ({ metrics, isGlobal = false }
       </div>
 
       {/* Tarjeta 4 - Despachos Activos */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+      <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-800/80">
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-gray-500">Despachos Activos</span>
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">

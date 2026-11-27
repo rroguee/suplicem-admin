@@ -29,7 +29,7 @@ export const AssistedOrderSummaryCard: React.FC<Props> = ({ state, onSubmit }) =
   return (
     <>
       {/* 1. Tarjeta Lateral para Desktop / Tablet */}
-      <div className="hidden lg:flex flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 space-y-5">
+      <div className="hidden lg:flex flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700/80 dark:bg-gray-800 space-y-5">
         <div className="border-b border-gray-100 dark:border-gray-800 pb-3">
           <h3 className="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
             Resumen de la Orden

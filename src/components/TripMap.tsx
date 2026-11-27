@@ -1,10 +1,12 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { GoogleMap, Marker, InfoWindow, Polyline, useLoadScript } from '@react-google-maps/api';
 import { calculateTripEstimate, WAREHOUSE_LOCATION } from '@/utils/tripEstimate';
 import { useTripRoute } from '@/hooks/useTripRoute';
 import { useTripTrackingSocket } from '@/hooks/useTripTrackingSocket';
+import { useTheme } from '@/context/ThemeContext';
+import { DARK_MAP_STYLES } from '@/utils/darkMapStyles';
 
 const defaultContainerStyle = {
   width: '100%',
@@ -58,6 +60,16 @@ const TripMap: React.FC<TripMapProps> = ({
     tripId,
     initialLocation: driverLocation,
   });
+
+  const { theme } = useTheme();
+  const mapOptions = useMemo(
+    () => ({
+      styles: theme === 'dark' ? DARK_MAP_STYLES : undefined,
+      disableDefaultUI: false,
+      zoomControl: true,
+    }),
+    [theme]
+  );
 
   const effectiveLocation = currentLocation || driverLocation;
 
@@ -181,6 +193,7 @@ const TripMap: React.FC<TripMapProps> = ({
         mapContainerStyle={containerStyle}
         center={initialCenter}
         zoom={13}
+        options={mapOptions}
         onLoad={(map) => {
           mapRef.current = map;
         }}

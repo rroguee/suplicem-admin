@@ -30,7 +30,7 @@ export const DashboardTopClients: React.FC<Props> = ({
       : "Ferreterías y constructoras bajo tu atención directa");
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+    <div className="flex h-full flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-800/80">
       <div className="mb-4 flex items-center justify-between">
         <div>
           <h3 className="text-base font-bold text-gray-900 dark:text-white">{displayTitle}</h3>
@@ -38,13 +38,13 @@ export const DashboardTopClients: React.FC<Props> = ({
         </div>
         <Link
           href="/admin/user"
-          className="flex items-center gap-1 text-xs font-semibold text-orange-500 hover:text-orange-600 dark:text-orange-400"
+          className="flex items-center gap-1 text-xs font-semibold text-brand-500 hover:text-brand-600 dark:text-brand-400"
         >
           Ver todos ({totalCount ?? clients.length}) <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
       </div>
 
-      <div className="divide-y divide-gray-100 dark:divide-white/[0.05]">
+      <div className="divide-y divide-gray-100 dark:divide-gray-800">
         {clients.slice(0, 5).map((c) => (
           <div key={c.uid} className="flex items-center justify-between py-2.5">
             <div className="flex items-center gap-3">

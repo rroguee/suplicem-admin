@@ -149,7 +149,7 @@ const AppSidebar: React.FC = () => {
               <div className="mb-4">
                 <Link
                   href="/admin/orders/create"
-                  className={`w-full flex items-center justify-center gap-2 rounded-xl bg-orange-500 hover:bg-orange-600 active:bg-orange-700 text-white font-semibold shadow-sm transition py-2.5 ${
+                  className={`w-full flex items-center justify-center gap-2 rounded-xl bg-brand-500 hover:bg-brand-600 active:bg-brand-700 text-white font-semibold shadow-sm transition py-2.5 ${
                     !isExpanded && !isHovered ? "px-2" : "px-4"
                   }`}
                   title="Nuevo Pedido"

@@ -192,6 +192,14 @@
     border-color: var(--color-gray-200, currentColor);
   }
 
+  .dark *,
+  .dark ::after,
+  .dark ::before,
+  .dark ::backdrop,
+  .dark ::file-selector-button {
+    border-color: var(--color-gray-800, rgba(255, 255, 255, 0.08));
+  }
+
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
@@ -207,11 +215,11 @@
 }
 
 @utility menu-item-active {
-  @apply bg-orange-100 text-gray-700 dark:bg-brand-500/[0.12] dark:text-gray-400;
+  @apply bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-white dark:font-semibold;
 }
 
 @utility menu-item-inactive {
-  @apply text-gray-700 hover:bg-gray-100 group-hover:text-gray-700 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-gray-300;
+  @apply text-gray-700 hover:bg-gray-100 group-hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-white;
 }
 
 @utility menu-item-icon {
@@ -219,11 +227,11 @@
 }
 
 @utility menu-item-icon-active {
-  @apply text-gray-500 dark:text-brand-400;
+  @apply text-brand-600 dark:text-brand-400;
 }
 
 @utility menu-item-icon-inactive {
-  @apply text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300;
+  @apply text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-200;
 }
 
 @utility menu-item-arrow {
@@ -243,11 +251,11 @@
 }
 
 @utility menu-dropdown-item-active {
-  @apply bg-orange-950 text-stone-50 dark:bg-brand-500/[0.12] dark:text-brand-400;
+  @apply bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300 dark:font-semibold;
 }
 
 @utility menu-dropdown-item-inactive {
-  @apply text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5;
+  @apply text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-white;
 }
 
 @utility menu-dropdown-badge {
@@ -255,11 +263,11 @@
 }
 
 @utility menu-dropdown-badge-active {
-  @apply bg-orange-200 dark:bg-brand-500/20;
+  @apply bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300;
 }
 
 @utility menu-dropdown-badge-inactive {
-  @apply bg-orange-100 group-hover:bg-brand-100 dark:bg-brand-500/15 dark:group-hover:bg-brand-500/20;
+  @apply bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300;
 }
 
 @utility no-scrollbar {
