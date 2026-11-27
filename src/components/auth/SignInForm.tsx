@@ -3,7 +3,7 @@ import Checkbox from "@/components/form/input/Checkbox";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
-import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
+import { EyeCloseIcon, EyeIcon } from "@/icons";
 import Link from "next/link";
 import Image from "next/image";
 import React, { useState, useContext } from "react"; // Añadido useContext
@@ -114,15 +114,6 @@ export default function SignInForm() {
 
   return (
     <div className="flex flex-col flex-1 lg:w-1/2 w-full justify-center min-h-screen">
-      <div className="w-full max-w-md mx-auto mb-5">
-        <Link
-          href="/admin/basic-tables"
-          className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-        >
-          <ChevronLeftIcon />
-          Volver al panel
-        </Link>
-      </div>
       <div className="flex flex-col justify-start w-full max-w-md mx-auto mt-2">
         <div>
           <div className="mb-6 flex justify-center">
