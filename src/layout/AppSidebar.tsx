@@ -110,26 +110,46 @@ const AppSidebar: React.FC = () => {
       onMouseEnter={() => !isExpanded && setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div className="py-8 flex justify-center items-center">
+      <div className="py-6 flex justify-center items-center">
         <Link href="/">
           {isExpanded || isHovered || isMobileOpen ? (
-            <Image
-              src="/images/logo/logo-suplicem-removebg-preview.png"
-              alt="Logo"
-              width={200}
-              height={80}
-              priority
-              style={{ width: "auto", height: "auto" }}
-            />
+            <>
+              <Image
+                src="/images/logo/logo-suplicem.png"
+                alt="Logo"
+                width={180}
+                height={70}
+                priority
+                className="dark:hidden h-auto w-auto max-h-16"
+              />
+              <Image
+                src="/images/logo/logo-suplicem-dark.png"
+                alt="Logo"
+                width={180}
+                height={70}
+                priority
+                className="hidden dark:block h-auto w-auto max-h-16"
+              />
+            </>
           ) : (
-            <Image
-              src="/images/logo/logo-suplicem-removebg-preview.png"
-              alt="Logo"
-              width={48}
-              height={48}
-              priority
-              style={{ width: "auto", height: "auto" }}
-            />
+            <>
+              <Image
+                src="/images/logo/logo-suplicem.png"
+                alt="Logo"
+                width={48}
+                height={48}
+                priority
+                className="dark:hidden h-auto w-auto max-h-10"
+              />
+              <Image
+                src="/images/logo/logo-suplicem-dark.png"
+                alt="Logo"
+                width={48}
+                height={48}
+                priority
+                className="hidden dark:block h-auto w-auto max-h-10"
+              />
+            </>
           )}
         </Link>
       </div>

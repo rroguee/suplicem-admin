@@ -125,27 +125,23 @@ export default function SignInForm() {
       </div>
       <div className="flex flex-col justify-start w-full max-w-md mx-auto mt-2">
         <div>
-          <div className="mb-5 sm:mb-8 flex justify-center">
+          <div className="mb-6 flex justify-center">
             <Image
-              width={350}
-              height={190}
-              src="/images/logo/logo-suplicem-removebg-preview.png"
+              width={260}
+              height={120}
+              src="/images/logo/logo-suplicem.png"
               alt="Suplicem Logo"
-              className="mb-2"
+              className="dark:hidden h-auto w-auto max-h-24"
               priority
-              style={{ width: "auto", height: "auto" }}
             />
-          </div>
-
-          <div className="relative py-2 sm:py-4 -mt-34">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-200 dark:border-gray-800"></div>
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="p-2 text-gray-400 bg-white dark:bg-gray-900 sm:px-5 sm:py-2">
-                O
-              </span>
-            </div>
+            <Image
+              width={260}
+              height={120}
+              src="/images/logo/logo-suplicem-dark.png"
+              alt="Suplicem Logo"
+              className="hidden dark:block h-auto w-auto max-h-24"
+              priority
+            />
           </div>
 
           <form onSubmit={handleSubmit}>
@@ -187,20 +183,20 @@ export default function SignInForm() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Checkbox checked={isChecked} onChange={setIsChecked} />
-                  <span className="block font-normal text-orange-400 text-theme-sm dark:text-orange-500">
+                  <span className="block font-normal text-gray-600 text-theme-sm dark:text-gray-300">
                     Mantener sesión iniciada
                   </span>
                 </div>
                 <Link
                   href="/reset-password"
-                  className="text-sm text-orange-400 hover:text-orange-500 dark:text-orange-500"
+                  className="text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400"
                 >
                   ¿Olvidaste tu contraseña?
                 </Link>
               </div>
               <div>
                 <Button
-                  className="w-full bg-orange-400 hover:bg-orange-500 text-white"
+                  className="w-full bg-brand-500 hover:bg-brand-600 active:bg-brand-700 text-white font-semibold py-3 rounded-xl shadow-sm transition"
                   size="sm"
                   type="submit"
                 >
