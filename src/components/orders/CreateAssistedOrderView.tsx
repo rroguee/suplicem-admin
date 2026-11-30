@@ -18,19 +18,12 @@ export const CreateAssistedOrderView: React.FC = () => {
   const { alertConfig, showSuccess, showError, closeAlert } = useCustomAlert();
 
   const orderState = useAssistedOrder(null, () => {
-    router.push("/admin");
+    router.push("/admin/orders");
   }, initialClientId);
 
   const handleSend = async () => {
     const res = await orderState.submitAssistedOrder();
-    if (res.success) {
-      showSuccess({
-        title: "¡Pedido asistido creado con éxito!",
-        message: `Orden #${res.orderNumber} registrada y procesada correctamente.`,
-        confirmText: "Ir al panel",
-        onConfirm: () => router.push("/admin"),
-      });
-    } else {
+    if (!res.success) {
       showError({
         title: "No se pudo crear el pedido",
         message: res.message || "Por favor verifica los productos y condiciones de la orden.",

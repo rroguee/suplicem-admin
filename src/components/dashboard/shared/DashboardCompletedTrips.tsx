@@ -26,7 +26,7 @@ export const DashboardCompletedTrips: React.FC<Props> = ({
   subtitle = "Despachos finalizados con éxito en destino",
 }) => {
   return (
-    <div className="flex h-full flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+    <div className="flex h-full flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-800/80">
       <div className="mb-4 flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">

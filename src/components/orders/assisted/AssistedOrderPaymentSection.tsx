@@ -1,5 +1,5 @@
 import React from "react";
-import { BankAccount } from "@/services/bankAccountService";
+import { BankAccount } from "@/services/bankAccountsService";
 
 interface Props {
   paymentMethod: "credit" | "transfer";

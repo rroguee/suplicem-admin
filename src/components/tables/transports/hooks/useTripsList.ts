@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Trip, TripFilterStatus } from '../types';
-import { getAllTrips, getTripDetail, getDriverLocation } from '@/services/tripsService';
+import { getAllTrips, getTripDetail, getDriverLocation, updateTripStatus } from '@/services/tripsService';
 
 const ITEMS_PER_PAGE = 7;
 
@@ -147,6 +147,50 @@ export function useTripsList() {
     return () => clearInterval(intervalId);
   }, [isDetailModalOpen, selectedTripDetail?.assignedDriverId, selectedTripDetail?.status]);
 
+  const [actionLoading, setActionLoading] = useState(false);
+
+  const handleForceCompleteTrip = async (tripId: string) => {
+    setActionLoading(true);
+    try {
+      const res = await updateTripStatus(tripId, 'completed');
+      if (res?.success) {
+        if (selectedTripDetail && selectedTripDetail.id === tripId) {
+          setSelectedTripDetail({ ...selectedTripDetail, status: 'completed' });
+        }
+        await fetchTrips();
+        return { success: true };
+      }
+      return { success: false, message: res?.message || 'No se pudo completar el viaje.' };
+    } catch (err: any) {
+      return { success: false, message: err?.message || 'Error al completar el viaje.' };
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleCancelTrip = async (tripId: string, reason: string) => {
+    setActionLoading(true);
+    try {
+      const res = await updateTripStatus(tripId, 'canceled', reason);
+      if (res?.success) {
+        if (selectedTripDetail && selectedTripDetail.id === tripId) {
+          setSelectedTripDetail({
+            ...selectedTripDetail,
+            status: 'canceled',
+            cancellationReason: reason,
+          });
+        }
+        await fetchTrips();
+        return { success: true };
+      }
+      return { success: false, message: res?.message || 'No se pudo cancelar el viaje.' };
+    } catch (err: any) {
+      return { success: false, message: err?.message || 'Error al cancelar el viaje.' };
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   const closeDetailModal = () => {
     setIsDetailModalOpen(false);
     setSelectedTripDetail(null);
@@ -175,6 +219,9 @@ export function useTripsList() {
     driverLocation,
     handleViewTripDetail,
     closeDetailModal,
+    handleForceCompleteTrip,
+    handleCancelTrip,
+    actionLoading,
     isCreateTripModalOpen,
     setIsCreateTripModalOpen,
   };

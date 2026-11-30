@@ -81,6 +81,9 @@ export default function TripsListContainer() {
           driverLocation={list.driverLocation}
           loading={list.detailLoading}
           error={list.detailError}
+          onForceCompleteTrip={list.handleForceCompleteTrip}
+          onCancelTrip={list.handleCancelTrip}
+          actionLoading={list.actionLoading}
         />
       )}
     </div>

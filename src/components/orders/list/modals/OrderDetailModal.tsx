@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useContext } from 'react';
 import dynamic from 'next/dynamic';
 import { Modal } from '@/components/ui/modal';
 import Button from '@/components/ui/button/Button';
@@ -9,6 +9,8 @@ import { User } from '@/services/usersService';
 import { OrderTripsProgressCard, TripItem } from '../../logistics/OrderTripsProgressCard';
 import { formatRD } from '@/utils/currencyUtils';
 import { OrderDeliveriesEditSection } from './OrderDeliveriesEditSection';
+import { AuthContext } from '@/context/authContext';
+import { isAssistedOrder, isAssistedOrderCreator } from '@/utils/orderAssistedUtils';
 
 const TripMap = dynamic(() => import('@/components/TripMap'), {
   ssr: false,
@@ -64,7 +66,11 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
   onCompletePickup,
   loading,
 }) => {
+  const { user: authUser } = useContext(AuthContext);
+
   if (!selectedOrder) return null;
+
+  const shouldShowAssisted = isAssistedOrder(selectedOrder) && !isAssistedOrderCreator(authUser, selectedOrder);
 
   const calculateTotal = (items: ServiceOrder['items']) =>
     (items || []).reduce((acc, item) => acc + (item.subtotal || 0), 0);
@@ -125,6 +131,28 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                 </a>
               ) : 'No disponible'}
             </p>
+
+            {shouldShowAssisted && (
+              <div className="my-2 p-2.5 rounded-lg bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold text-indigo-800 dark:text-indigo-300 uppercase tracking-wide">
+                    🤝 Venta Asistida
+                  </span>
+                  <span className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 capitalize">
+                    {selectedOrder.createdByRole === 'seller' ? 'Vendedor' : 'Administrador'}
+                  </span>
+                </div>
+                <p className="text-xs font-semibold text-gray-900 dark:text-white mt-1">
+                  {selectedOrder.createdByName || 'Personal Autorizado'}
+                </p>
+                {selectedOrder.createdByPhone && (
+                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                    Tel: <a href={`tel:${selectedOrder.createdByPhone}`} className="text-blue-600 hover:underline font-medium">{selectedOrder.createdByPhone}</a>
+                  </p>
+                )}
+              </div>
+            )}
+
             {isEditingDetails ? (
               <div className="pt-1">
                 <span className="font-semibold block mb-1">Tipo Entrega:</span>
@@ -168,6 +196,15 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
             <p><span className="font-semibold">Fecha:</span> {new Date(selectedOrder.createdAt).toLocaleDateString()}</p>
             <p><span className="font-semibold">Total:</span> <strong className="text-gray-900 dark:text-white text-sm tabular-nums">{formatRD(calculateTotal(selectedOrder.items))}</strong></p>
             <p><span className="font-semibold">Método Pago:</span> <span className="capitalize font-medium">{selectedOrder.paymentMethod === 'credit' ? 'Crédito' : 'Transferencia'}</span></p>
+            {selectedOrder.bankReferenceNumber && (
+              <p><span className="font-semibold">Ref. Bancaria:</span> <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">{selectedOrder.bankReferenceNumber}</span></p>
+            )}
+            {selectedOrder.paymentMethod === 'credit' && selectedOrder.creditNote && (
+              <div className="mt-2 p-2 rounded bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs">
+                <span className="font-bold text-amber-800 dark:text-amber-300">Condición de Crédito:</span>
+                <p className="text-amber-900 dark:text-amber-200 mt-0.5">{selectedOrder.creditNote}</p>
+              </div>
+            )}
             {(selectedOrder.receiptUrl || selectedOrder.transferReceipt) && (
               <button
                 type="button"
@@ -179,6 +216,14 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
             )}
           </div>
         </div>
+
+        {/* Comentarios de Entrega si existen */}
+        {selectedOrder.comments && (
+          <div className="mb-4 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/40 border border-gray-200 dark:border-gray-700 text-xs">
+            <span className="font-bold text-gray-700 dark:text-gray-300">💬 Comentarios / Instrucciones de Entrega:</span>
+            <p className="text-gray-900 dark:text-white mt-1">{selectedOrder.comments}</p>
+          </div>
+        )}
 
         {/* Lista de Productos */}
         <div className="mb-5">

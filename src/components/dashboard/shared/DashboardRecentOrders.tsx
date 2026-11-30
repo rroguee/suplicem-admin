@@ -27,21 +27,21 @@ export const DashboardRecentOrders: React.FC<Props> = ({
       : "Ventas y pedidos recientes de tu cartera");
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+    <div className="flex h-full flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-800/80">
       <div className="mb-4 flex items-center justify-between">
         <div>
           <h3 className="text-base font-bold text-gray-900 dark:text-white">{title}</h3>
           <p className="text-xs text-gray-400">{displaySubtitle}</p>
         </div>
         <Link
-          href="/admin/basic-tables"
-          className="flex items-center gap-1 text-xs font-semibold text-orange-500 hover:text-orange-600 dark:text-orange-400"
+          href="/admin/orders"
+          className="flex items-center gap-1 text-xs font-semibold text-brand-500 hover:text-brand-600 dark:text-brand-400"
         >
           Ver todas <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
       </div>
 
-      <div className="divide-y divide-gray-100 dark:divide-white/[0.05]">
+      <div className="divide-y divide-gray-100 dark:divide-gray-800">
         {orders.slice(0, 5).map((o) => {
           const total = (o.items || []).reduce(
             (s: number, it) => s + (it.subtotal || (it.quantity || 0) * (it.unitPrice || 0) || 0),

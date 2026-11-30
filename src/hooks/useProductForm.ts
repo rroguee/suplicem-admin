@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { getProductById, createProduct, updateProduct } from "@/services/prodcutsService";
+import { getProductById, createProduct, updateProduct } from "@/services/productsService";
 import { parseFormattedNumber, formatNumberInput } from "@/utils/productLotUtils";
 import { useCustomAlert } from "@/hooks/useCustomAlert";
 import { getApiErrorMessage } from "@/utils/errorUtils";

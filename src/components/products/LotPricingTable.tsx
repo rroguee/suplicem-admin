@@ -36,7 +36,7 @@ export const LotPricingTable: React.FC<LotPricingTableProps> = ({
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm text-gray-700 dark:text-gray-200">
-          <thead className="bg-gray-50/40 text-xs font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-100 dark:border-gray-800">
+          <thead className="bg-gray-50/80 dark:bg-gray-800/80 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-gray-800">
             <tr>
               <th className="px-5 py-3">Lote</th>
               <th className="px-5 py-3">Precio Lote</th>
@@ -54,15 +54,19 @@ export const LotPricingTable: React.FC<LotPricingTableProps> = ({
                 <tr key={lot} className="hover:bg-gray-50/60 transition dark:hover:bg-gray-800/40">
                   <td className="px-5 py-3.5 font-bold text-gray-900 dark:text-white">{lot.toLocaleString("en-US")} fundas</td>
                   <td className="px-5 py-3.5 font-bold text-gray-900 tabular-nums dark:text-white">RD$ {formatCurrency(price)}</td>
-                  <td className="px-5 py-3.5 text-gray-500 tabular-nums">RD$ {formatCurrency(perBag)}</td>
+                  <td className="px-5 py-3.5 text-gray-500 dark:text-gray-400 tabular-nums">RD$ {formatCurrency(perBag)}</td>
                   <td className="px-5 py-3.5 tabular-nums">
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${diff < 0 ? "bg-emerald-50 text-emerald-700 border border-emerald-100" : "bg-gray-100 text-gray-600"}`}>
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${
+                      diff < 0 
+                        ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-900/60" 
+                        : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-transparent dark:border-gray-700"
+                    }`}>
                       {diff > 0 ? "+" : ""}{diff.toFixed(1)}% vs base
                     </span>
                   </td>
                   <td className="px-5 py-3.5 text-right space-x-2">
-                    <button onClick={() => onStartEdit(String(lot))} className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-gray-200 hover:bg-gray-50 dark:border-gray-700">Editar</button>
-                    <button onClick={() => onRemovePrice(String(lot))} className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-orange-200 text-orange-600 hover:bg-orange-50 dark:border-orange-900/50">Eliminar</button>
+                    <button onClick={() => onStartEdit(String(lot))} className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition">Editar</button>
+                    <button onClick={() => onRemovePrice(String(lot))} className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition">Eliminar</button>
                   </td>
                 </tr>
               );

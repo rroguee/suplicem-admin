@@ -1,11 +1,13 @@
 'use client';
 
-import React from 'react';
-import { Truck, Store, MapPin, Phone, ShieldAlert, FileText } from 'lucide-react';
+import React, { useContext } from 'react';
+import { Truck, Store, MapPin, Phone, ShieldAlert, FileText, Briefcase } from 'lucide-react';
 import { ServiceOrder } from './types';
 import { OrdersRowActions } from './OrdersRowActions';
 import { formatRD } from '@/utils/currencyUtils';
 import { calculateTripEstimate, WAREHOUSE_LOCATION } from '@/utils/tripEstimate';
+import { AuthContext } from '@/context/authContext';
+import { isAssistedOrder, isAssistedOrderCreator } from '@/utils/orderAssistedUtils';
 
 interface OrdersTableRowProps {
   order: ServiceOrder;
@@ -13,7 +15,6 @@ interface OrdersTableRowProps {
   onApprove: (order: ServiceOrder) => void;
   onReject: (orderId: string) => void;
   onViewDetails: (order: ServiceOrder) => void;
-  onPlanTrips: (order: ServiceOrder) => void;
   onOpenReceipt: (imageUrl: string, orderNumber: number | string) => void;
 }
 
@@ -23,9 +24,11 @@ export const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
   onApprove,
   onReject,
   onViewDetails,
-  onPlanTrips,
   onOpenReceipt,
 }) => {
+  const { user: authUser } = useContext(AuthContext);
+  const showAssistedBadge = isAssistedOrder(order) && !isAssistedOrderCreator(authUser, order);
+
   const calculateTotal = (items: ServiceOrder['items']) =>
     (items || []).reduce((acc, item) => acc + (item.subtotal || 0), 0);
 
@@ -118,6 +121,17 @@ export const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
             <Phone className="w-2.5 h-2.5" />
             <span>{order.userPhone}</span>
           </a>
+        )}
+        {showAssistedBadge && (
+          <div className="mt-1">
+            <span
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800"
+              title={`Pedido asistido registrado por ${order.createdByName || 'personal autorizado'}`}
+            >
+              <Briefcase className="w-2.5 h-2.5" />
+              <span>Asistido: {order.createdByName || (order.createdByRole === 'seller' ? 'Vendedor' : 'Admin')}</span>
+            </span>
+          </div>
         )}
       </td>
 
@@ -225,7 +239,6 @@ export const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
           onApprove={onApprove}
           onReject={onReject}
           onViewDetails={onViewDetails}
-          onPlanTrips={onPlanTrips}
         />
       </td>
     </tr>

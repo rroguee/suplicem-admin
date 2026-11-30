@@ -34,7 +34,7 @@ export const AssistedOrderClientSection: React.FC<Props> = ({ state }) => {
   const currentAddress = clientAddresses[selectedAddressIndex] || clientAddresses[0];
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-gray-800 dark:bg-gray-900 space-y-4">
+    <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-gray-700/80 dark:bg-gray-800 space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-orange-100 text-xs font-bold text-orange-700 dark:bg-orange-950/60 dark:text-orange-300">

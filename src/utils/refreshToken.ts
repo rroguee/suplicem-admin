@@ -1,6 +1,6 @@
 // utils/refreshToken.ts
 import axios from "axios";
-import { getAuthSession, saveAuthSession  } from "./authStorage";
+import { getAuthSession, saveAuthSession } from "./authStorage";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL
   ? `${process.env.NEXT_PUBLIC_API_URL}/auth/refresh-token`
@@ -9,13 +9,19 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL
 let refreshPromise: Promise<string | null> | null = null;
 
 export async function getValidToken(): Promise<string | null> {
-  const session = await getAuthSession();
+  const session = getAuthSession();
 
   if (!session) return null;
 
   const now = Date.now();
 
-  if (now >= session.expiresAt) {
+  // 1. Si el token está en memoria y aún es válido (con margen de 10s), usarlo directamente
+  if (session.token && now < session.expiresAt - 10000) {
+    return session.token;
+  }
+
+  // 2. Si no hay token en memoria (por recarga F5) o ya expiró, refrescar usando el refreshToken seguro
+  if (session.refreshToken) {
     if (!refreshPromise) {
       refreshPromise = (async () => {
         try {
@@ -28,14 +34,14 @@ export async function getValidToken(): Promise<string | null> {
 
           const newSession = {
             token,
-            refreshToken,
+            refreshToken: refreshToken || session.refreshToken,
             expiresAt: refreshedAt + parseInt(expiresIn, 10) * 1000,
           };
 
           saveAuthSession(newSession);
           return token;
         } catch (error) {
-          console.log("Error al refrescar el token", error);
+          console.error("Error al refrescar la sesión del administrador:", error);
           return null;
         } finally {
           refreshPromise = null;
@@ -46,5 +52,5 @@ export async function getValidToken(): Promise<string | null> {
     return refreshPromise;
   }
 
-  return session.token;
+  return null;
 }

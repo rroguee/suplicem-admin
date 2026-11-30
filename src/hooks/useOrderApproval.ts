@@ -157,23 +157,47 @@ export function useOrderApproval(orderId: string) {
 
   const handleAddTruck = (delIdx: number) => {
     setDeliveriesPlan((prev) =>
-      prev.map((del, i) =>
-        i !== delIdx ? del : {
+      prev.map((del, i) => {
+        if (i !== delIdx) return del;
+        const newCount = del.trucks.length + 1;
+        const tonsPerTruck = Number((del.totalTons / newCount).toFixed(2));
+        let allocated = 0;
+        const updatedTrucks = del.trucks.map((t) => {
+          allocated += tonsPerTruck;
+          return { ...t, totalTons: tonsPerTruck };
+        });
+        const lastTons = Number((del.totalTons - allocated).toFixed(2));
+        const newTruck: TruckTripItem = {
+          id: `truck-${delIdx}-${del.trucks.length}-${Date.now()}`,
+          totalTons: lastTons,
+          deliveryId: del.id,
+        };
+        return {
           ...del,
-          trucks: [...del.trucks, { id: `truck-${delIdx}-${del.trucks.length}-${Date.now()}`, totalTons: 10, deliveryId: del.id }],
-        }
-      )
+          trucks: [...updatedTrucks, newTruck],
+        };
+      })
     );
   };
 
   const handleRemoveTruck = (delIdx: number, truckId: string) => {
     setDeliveriesPlan((prev) =>
-      prev.map((del, i) =>
-        i !== delIdx || del.trucks.length <= 1 ? del : {
+      prev.map((del, i) => {
+        if (i !== delIdx || del.trucks.length <= 1) return del;
+        const remaining = del.trucks.filter((t) => t.id !== truckId);
+        const count = remaining.length;
+        const tonsPerTruck = Number((del.totalTons / count).toFixed(2));
+        let allocated = 0;
+        const redistributed = remaining.map((t, idx) => {
+          const tons = idx === count - 1 ? Number((del.totalTons - allocated).toFixed(2)) : tonsPerTruck;
+          allocated += tons;
+          return { ...t, totalTons: tons };
+        });
+        return {
           ...del,
-          trucks: del.trucks.filter((t) => t.id !== truckId),
-        }
-      )
+          trucks: redistributed,
+        };
+      })
     );
   };
 
@@ -205,6 +229,15 @@ export function useOrderApproval(orderId: string) {
           );
           return;
         }
+
+        // Validación estricta: No se permite bolsa general, todo camión requiere conductor
+        const unassignedTruckIdx = del.trucks.findIndex((t) => !t.driverId || !t.driverId.trim());
+        if (unassignedTruckIdx !== -1) {
+          setErrorMessage(
+            `El Camión #${unassignedTruckIdx + 1} de la Entrega #${del.index + 1} no tiene conductor asignado. Debes asignar todos los camiones a un chofer.`
+          );
+          return;
+        }
       }
     }
 
@@ -233,7 +266,7 @@ export function useOrderApproval(orderId: string) {
           : "¡Orden aprobada y viajes de camiones generados exitosamente!"
       );
       setTimeout(() => {
-        router.push("/admin");
+        router.push("/admin/orders");
       }, 1500);
     } catch (err: unknown) {
       console.error("Error al aprobar orden y generar viajes:", err);

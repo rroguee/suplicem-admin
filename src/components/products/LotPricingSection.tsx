@@ -98,10 +98,10 @@ export const LotPricingSection: React.FC<LotPricingSectionProps> = ({
                 }}
                 className={`h-7 rounded-lg text-xs font-semibold tabular-nums transition ${
                   isManual
-                    ? "bg-orange-500 text-white shadow-xs"
+                    ? "bg-brand-500 text-white shadow-xs"
                     : isSelected
-                    ? "border-2 border-orange-500 bg-white text-orange-600 dark:bg-gray-800"
-                    : "border border-gray-200 bg-white text-gray-600 hover:border-orange-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                    ? "border-2 border-brand-500 bg-white text-brand-600 dark:bg-gray-800 dark:text-brand-400"
+                    : "border border-gray-200 bg-white text-gray-600 hover:border-brand-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
                 }`}
               >
                 {lot}

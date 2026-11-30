@@ -11,6 +11,7 @@ export interface BankAccount {
   swiftCode?: string;
   isActive: boolean;
   createdAt?: string;
+  beneficiaryName?: string;
 }
 
 export interface CreateBankAccountPayload {
@@ -29,7 +30,11 @@ export interface UpdateBankAccountPayload extends Partial<CreateBankAccountPaylo
 
 export const getBankAccounts = async (): Promise<BankAccount[]> => {
   const response = await protectedApi.get('/bank-accounts');
-  return response.data;
+  const rawList = Array.isArray(response.data) ? response.data : (response.data?.bankAccounts || []);
+  return rawList.map((b: any) => ({
+    ...b,
+    beneficiaryName: b.beneficiaryName || b.accountHolder,
+  }));
 };
 
 export const createBankAccount = async (payload: CreateBankAccountPayload): Promise<BankAccount> => {

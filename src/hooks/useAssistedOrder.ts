@@ -3,8 +3,8 @@
 import { useState, useEffect, useCallback, useContext } from "react";
 import { AuthContext } from "@/context/authContext";
 import { getUsers, User } from "@/services/usersService";
-import { getProducts } from "@/services/prodcutsService";
-import { getBankAccounts, BankAccount } from "@/services/bankAccountService";
+import { getProducts } from "@/services/productsService";
+import { getBankAccounts, BankAccount } from "@/services/bankAccountsService";
 import { createOrder, CreateOrderPayload } from "@/services/ordersService";
 import type { Product } from "@/components/orders/assisted/AssistedOrderProductRow";
 import { getApiErrorMessage, getApiValidationMessages } from "@/utils/errorUtils";
@@ -167,8 +167,13 @@ export function useAssistedOrder(
       }
     }
 
-    if (paymentMethod === "transfer" && !selectedBankAccountId) {
-      return { success: false, message: "Selecciona la cuenta bancaria de destino para la transferencia." };
+    if (paymentMethod === "transfer") {
+      if (!selectedBankAccountId) {
+        return { success: false, message: "Selecciona la cuenta bancaria de destino para la transferencia." };
+      }
+      if (!transferReference.trim() || transferReference.trim().length < 3) {
+        return { success: false, message: "El número de comprobante o referencia bancaria es obligatorio para pagos por transferencia (mínimo 3 caracteres)." };
+      }
     }
 
     const idempotencyKey =
@@ -176,12 +181,7 @@ export function useAssistedOrder(
         ? crypto.randomUUID()
         : `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
 
-    let combinedComments = deliveryNotes.trim();
-    if (paymentMethod === "transfer" && transferReference.trim()) {
-      combinedComments = combinedComments
-        ? `Ref Transferencia: ${transferReference.trim()} • ${combinedComments}`
-        : `Ref Transferencia: ${transferReference.trim()}`;
-    }
+    const cleanComments = deliveryNotes.trim();
 
     const isSeller = user?.userType === "seller";
     const payload: CreateOrderPayload = {
@@ -207,8 +207,9 @@ export function useAssistedOrder(
       })),
       paymentMethod,
       bankAccountId: paymentMethod === "transfer" ? selectedBankAccountId : undefined,
+      bankReferenceNumber: paymentMethod === "transfer" ? transferReference.trim() : undefined,
       creditNote: paymentMethod === "credit" ? creditNote.trim() || "Crédito comercial autorizado" : undefined,
-      comments: combinedComments || undefined,
+      comments: cleanComments || undefined,
     };
 
     setSubmitting(true);

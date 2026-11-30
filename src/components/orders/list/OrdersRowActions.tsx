@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Check, X, Eye, MapPin } from 'lucide-react';
+import { Check, X, Eye } from 'lucide-react';
 import { ServiceOrder } from './types';
 
 interface OrdersRowActionsProps {
@@ -10,7 +10,6 @@ interface OrdersRowActionsProps {
   onApprove: (order: ServiceOrder) => void;
   onReject: (orderId: string) => void;
   onViewDetails: (order: ServiceOrder) => void;
-  onPlanTrips?: (order: ServiceOrder) => void;
 }
 
 export const OrdersRowActions: React.FC<OrdersRowActionsProps> = ({
@@ -19,11 +18,8 @@ export const OrdersRowActions: React.FC<OrdersRowActionsProps> = ({
   onApprove,
   onReject,
   onViewDetails,
-  onPlanTrips,
 }) => {
   const isPending = order.status === 'pending';
-  const isApproved = order.status === 'approved';
-  const isDomicilio = order.deliveryType === 'domicilio';
 
   return (
     <div className="flex items-center gap-1.5 justify-end">
@@ -50,19 +46,6 @@ export const OrdersRowActions: React.FC<OrdersRowActionsProps> = ({
             <span className="hidden sm:inline">Rechazar</span>
           </button>
         </>
-      )}
-
-      {/* Caso: APROBADA con Entrega a Domicilio (Acción Logística Rápida) */}
-      {!isSeller && isApproved && isDomicilio && onPlanTrips && (
-        <button
-          type="button"
-          onClick={() => onPlanTrips(order)}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/50 border border-sky-200 dark:border-sky-800 rounded-md transition-all"
-          title="Planificar Viajes"
-        >
-          <MapPin className="w-3.5 h-3.5" />
-          <span>Viajes</span>
-        </button>
       )}
 
       {/* Acción Universal: Ver Detalle */}

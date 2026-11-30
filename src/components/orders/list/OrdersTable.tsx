@@ -16,7 +16,6 @@ interface OrdersTableProps {
   onApprove: (order: ServiceOrder) => void;
   onReject: (orderId: string) => void;
   onViewDetails: (order: ServiceOrder) => void;
-  onPlanTrips: (order: ServiceOrder) => void;
   onOpenReceipt: (imageUrl: string, orderNumber: number | string) => void;
 }
 
@@ -31,7 +30,6 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
   onApprove,
   onReject,
   onViewDetails,
-  onPlanTrips,
   onOpenReceipt,
 }) => {
   return (
@@ -82,7 +80,6 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
                   onApprove={onApprove}
                   onReject={onReject}
                   onViewDetails={onViewDetails}
-                  onPlanTrips={onPlanTrips}
                   onOpenReceipt={onOpenReceipt}
                 />
               ))}

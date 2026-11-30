@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { createContext, useState, useEffect, useCallback, useMemo, PropsWithChildren } from "react";
-import { clearAuthSession } from "@/utils/authStorage";
+import { clearAuthSession, getAuthSession } from "@/utils/authStorage";
 
 // Definición de la interfaz Address (adaptada para web si es necesario, pero manteniendo la estructura)
 interface Address {
@@ -115,19 +115,26 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   // Efecto para cargar el estado de autenticación desde localStorage al montar el componente
   useEffect(() => {
-    const getAuthFromStorage = async () => { // Se hace async para replicar el patrón de AsyncStorage
+    const getAuthFromStorage = async () => {
       try {
-        // await no es estrictamente necesario para localStorage, pero se mantiene el patrón asíncrono
+        const session = getAuthSession();
         const value = localStorage.getItem(authStorageKey);
-        if (value !== null) {
+
+        if (value !== null && session) {
           const auth = JSON.parse(value);
           setIsLoggedIn(auth.isLoggedIn);
           setUser(auth.user || null);
+        } else {
+          setIsLoggedIn(false);
+          setUser(null);
+          localStorage.removeItem(authStorageKey);
         }
       } catch (error) {
-        console.error("Error al obtener el estado de autenticación de localStorage:", error);
+        console.error("Error al obtener el estado de autenticación:", error);
+        setIsLoggedIn(false);
+        setUser(null);
       }
-      setIsReady(true); // Marca el contexto como listo una vez que se ha intentado cargar el estado
+      setIsReady(true);
     };
 
     getAuthFromStorage();

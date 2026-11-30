@@ -37,6 +37,8 @@ export interface Order {
   userPhone: string;
 }
 
+export type TripOrder = Order;
+
 export interface ApprovedOrder extends Order {
   tripId?: string;
 }
@@ -68,6 +70,9 @@ export interface Trip {
   assignedDriverId?: string;
   driver?: Driver;
   orders?: Order[];
+  deliveryPin?: string;
+  cancellationReason?: string;
+  canceledAt?: string;
 }
 
 export type TripFilterStatus =

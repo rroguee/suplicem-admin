@@ -69,22 +69,20 @@ const AppHeader: React.FC = () => {
 
           <Link href="/" className="lg:hidden">
             <Image
-              width={154}
-              height={32}
-              className="dark:hidden"
-              src="/images/logo/logo-suplicem-removebg-preview.png"
+              width={140}
+              height={36}
+              className="dark:hidden h-auto w-auto max-h-9"
+              src="/images/logo/logo-suplicem.png"
               alt="Logo"
               priority
-              style={{ width: "auto", height: "auto" }}
             />
             <Image
-              width={154}
-              height={32}
-              className="hidden dark:block"
-              src="/images/logo/logo-suplicem-removebg-preview.png"
+              width={140}
+              height={36}
+              className="hidden dark:block h-auto w-auto max-h-9"
+              src="/images/logo/logo-suplicem-dark.png"
               alt="Logo"
               priority
-              style={{ width: "auto", height: "auto" }}
             />
           </Link>
 

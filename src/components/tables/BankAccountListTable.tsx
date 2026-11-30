@@ -88,11 +88,11 @@ const BankAccountListTable = () => {
       />
 
       {/* Table */}
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03]">
+      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700/80 dark:bg-gray-800 shadow-xs">
         <div className="max-w-full overflow-x-auto">
           <div className="min-w-[800px]">
             <Table>
-              <TableHeader className="border-b border-gray-100 dark:border-white/[0.05]">
+              <TableHeader className="border-b border-gray-100 dark:border-gray-700">
                 <TableRow>
                   <TableCell isHeader className="px-5 py-3 text-start text-theme-xs text-gray-500 dark:text-gray-400 font-medium">
                     Banco
@@ -116,7 +116,7 @@ const BankAccountListTable = () => {
                   )}
                 </TableRow>
               </TableHeader>
-              <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
+              <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {loading ? (
                   <TableRow>
                     <td colSpan={isSeller ? 5 : 6} className="px-5 py-8 text-center text-gray-400 text-sm">
