@@ -8,6 +8,7 @@ import { useTripRoute } from '@/hooks/useTripRoute';
 import { useTripTrackingSocket } from '@/hooks/useTripTrackingSocket';
 import { useTheme } from '@/context/ThemeContext';
 import { DARK_MAP_STYLES } from '@/utils/darkMapStyles';
+import { DeliveryInfoWindowContent } from '@/components/maps/DeliveryInfoWindowContent';
 
 const defaultContainerStyle = {
   width: '100%',
@@ -285,27 +286,7 @@ const TripMap: React.FC<TripMapProps> = ({
             position={deliveryInfoWindow.position}
             onCloseClick={() => setDeliveryInfoWindow(null)}
           >
-            <div className="p-2 max-w-xs">
-              <h4 className="font-bold text-gray-900">Punto de Entrega</h4>
-              {deliveryInfoWindow.clientName && (
-                <p className="text-sm text-gray-700 mt-1">
-                  <strong>Cliente:</strong> {deliveryInfoWindow.clientName}
-                </p>
-              )}
-              {deliveryInfoWindow.clientPhone && (
-                <p className="text-sm text-gray-700">
-                  <strong>Teléfono:</strong> {deliveryInfoWindow.clientPhone}
-                </p>
-              )}
-              <p className="text-sm text-gray-700 mt-1">
-                <strong>Dirección:</strong> {deliveryInfoWindow.addressDescription}
-              </p>
-              {deliveryInfoWindow.additionalInfo && (
-                <p className="text-sm text-blue-700 mt-1">
-                  ℹ️ <strong>Referencia:</strong> {deliveryInfoWindow.additionalInfo}
-                </p>
-              )}
-            </div>
+            <DeliveryInfoWindowContent data={deliveryInfoWindow} />
           </InfoWindow>
         )}
       </GoogleMap>
