@@ -6,6 +6,7 @@ import { getUsers, User } from "@/services/usersService";
 import type { TruckTripItem } from "../components/orders/approval/TripTruckRow";
 import { Address } from "@/components/orders/list/types";
 import { getApiErrorMessage } from "@/utils/errorUtils";
+import type { AssistedOrderLike } from "@/utils/orderAssistedUtils";
 
 interface ApprovalOrderItem {
   name?: string;
@@ -21,7 +22,7 @@ export interface ApprovalDelivery {
   unit?: string;
 }
 
-export interface OrderApprovalOrder {
+export interface OrderApprovalOrder extends AssistedOrderLike {
   id: string;
   orderNumber: number;
   deliveryType: string;
@@ -36,6 +37,7 @@ export interface OrderApprovalOrder {
   userPhone?: string;
   userEmail?: string;
   paymentMethod?: string;
+  creditNote?: string;
   receiptUrl?: string;
   transferReceipt?: string;
   receiptImage?: string;
