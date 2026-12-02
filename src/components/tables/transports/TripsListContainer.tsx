@@ -81,8 +81,8 @@ export default function TripsListContainer() {
           driverLocation={list.driverLocation}
           loading={list.detailLoading}
           error={list.detailError}
-          onForceCompleteTrip={list.handleForceCompleteTrip}
-          onCancelTrip={list.handleCancelTrip}
+          onForceCompleteTrip={authUser?.userType === 'admin' ? list.handleForceCompleteTrip : undefined}
+          onCancelTrip={authUser?.userType === 'admin' ? list.handleCancelTrip : undefined}
           actionLoading={list.actionLoading}
         />
       )}

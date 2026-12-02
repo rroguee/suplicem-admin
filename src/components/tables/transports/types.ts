@@ -65,6 +65,7 @@ export interface Trip {
     | 'completed'
     | 'canceled'
     | 'rejected'
+    | 'split'
     | null;
   createdAt: string;
   assignedDriverId?: string;

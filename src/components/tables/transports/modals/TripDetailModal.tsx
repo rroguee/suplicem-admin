@@ -49,6 +49,7 @@ export const TripDetailModal: React.FC<TripDetailModalProps> = ({
     trip &&
     trip.status !== 'completed' &&
     trip.status !== 'canceled' &&
+    trip.status !== 'split' &&
     onForceCompleteTrip &&
     onCancelTrip
   );
