@@ -12,10 +12,6 @@ export interface OrdersQueryParams {
   limit?: number;
 }
 
-export const getOrders = async (params?: OrdersQueryParams) => {
-    const response = await protectedApi.get('/orders', { params });
-    return response.data;
-  };
 
   export interface ApproveTripPlanItem {
     totalTons: number;
@@ -24,6 +20,38 @@ export const getOrders = async (params?: OrdersQueryParams) => {
     deliveryId?: string;
     destinationAddress?: Address | null;
   }
+
+  export interface QuotedOrderItem {
+  productId: string;
+  name: string;
+  unit: string;
+  quantity: number;
+  unitPrice: number;
+  baseSubtotal: number;
+  subtotal: number;
+  discount: number;
+  tons: number;
+}
+
+export interface OrderQuoteResponse {
+  items: QuotedOrderItem[];
+  baseTotal: number;
+  totalAmount: number;
+  totalDiscount: number;
+  totalTons: number;
+}
+
+export const quoteOrder = async (
+  items: { productId: string; quantity: number }[]
+): Promise<{ success: boolean; quote?: OrderQuoteResponse; message?: string }> => {
+  const response = await protectedApi.post("/orders/quote", { items });
+  return response.data;
+};
+
+export const getOrders = async (params?: OrdersQueryParams) => {
+    const response = await protectedApi.get('/orders', { params });
+    return response.data;
+  };
   
   export const approveOrder = async (id: string, driverId?: string, tripsPlan?: ApproveTripPlanItem[]) => {
     const playload: Record<string, unknown> = {status: "approved"};

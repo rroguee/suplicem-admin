@@ -5,7 +5,10 @@ export interface Product {
   price: number;
   unit?: string;
   weightKg?: number;
+  lotSize?: number;
+  lotPrice?: number;
   lotPrices?: Record<string, number>;
+  manualLotPrices?: Record<string, number>;
 }
 import { formatCurrency } from "@/components/interactions/formatCurrency";
 import { Plus, Minus } from "lucide-react";

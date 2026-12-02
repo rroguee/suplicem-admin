@@ -14,6 +14,8 @@ interface Props {
 export const AssistedOrderSummaryCard: React.FC<Props> = ({ state, onSubmit }) => {
   const {
     estimatedTotal,
+    totalDiscount,
+    quoting,
     totalBags,
     totalTons,
     items,
@@ -81,12 +83,20 @@ export const AssistedOrderSummaryCard: React.FC<Props> = ({ state, onSubmit }) =
 
         {/* Monto Total */}
         <div className="border-t border-gray-100 dark:border-gray-800 pt-3">
+          {totalDiscount > 0 && (
+            <div className="flex justify-between text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-1.5">
+              <span>Descuento por lotes:</span>
+              <span>-{formatCurrency(totalDiscount)}</span>
+            </div>
+          )}
           <span className="text-xs text-gray-400 block -mb-0.5">Monto Total Estimado</span>
           <p className="text-2xl font-black text-gray-900 dark:text-white">
             {formatCurrency(estimatedTotal)}
           </p>
           <p className="text-[10px] text-gray-400 leading-tight mt-1.5">
-            * Tarifas por lote y flete liquidados definitivamente por el backend.
+            {quoting
+              ? "Calculando tarifa oficial por lote..."
+              : "* Tarifas por lote y flete liquidados definitivamente por el backend."}
           </p>
         </div>
 
