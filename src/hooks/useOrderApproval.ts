@@ -1,10 +1,9 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getOrderDetail, approveOrder } from "@/services/ordersService";
-import { splitOrderTrips } from "@/services/tripsService";
 import { getUsers, User } from "@/services/usersService";
 import type { TruckTripItem } from "../components/orders/approval/TripTruckRow";
-import { Address } from "@/components/orders/list/types";
+import type { Address } from "@/types/address";
 import { getApiErrorMessage } from "@/utils/errorUtils";
 import type { AssistedOrderLike } from "@/utils/orderAssistedUtils";
 
@@ -257,10 +256,8 @@ export function useOrderApproval(orderId: string) {
 
     try {
       setSaving(true);
-      await approveOrder(order.id);
-      if (!isPickup) {
-        await splitOrderTrips(order.id, allTrips);
-      }
+      await approveOrder(order.id, undefined, isPickup ? undefined : allTrips);
+      
 
       setSuccessMessage(
         isPickup
