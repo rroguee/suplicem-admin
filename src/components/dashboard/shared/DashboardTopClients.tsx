@@ -65,10 +65,16 @@ export const DashboardTopClients: React.FC<Props> = ({
                 className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
                   c.status === "active"
                     ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                    : c.status === "pending"
+                    ? "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
                     : "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300"
                 }`}
               >
-                {c.status === "active" ? "Activo" : "Inactivo"}
+                {c.status === "active"
+                  ? "Activo"
+                  : c.status === "pending"
+                  ? "Pendiente"
+                  : "Inactivo"}
               </span>
               {onNewOrder && c.status === "active" && (
                 <button

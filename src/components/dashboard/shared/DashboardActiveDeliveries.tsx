@@ -66,8 +66,21 @@ export const DashboardActiveDeliveries: React.FC<Props> = ({
                       <span className="text-sm font-bold text-gray-900 dark:text-white">
                         Viaje #{trip.tripNumber}
                       </span>
-                      <Badge size="sm" color={trip.status === "started" ? "success" : "info"}>
-                        {trip.status === "started" ? "En Camino" : "Asignado"}
+                      <Badge
+                        size="sm"
+                        color={
+                          trip.status === "started" || trip.status === "in_progress"
+                            ? "success"
+                            : trip.status === "accepted"
+                            ? "info"
+                            : "warning"
+                        }
+                      >
+                        {trip.status === "started" || trip.status === "in_progress"
+                          ? "En Camino"
+                          : trip.status === "accepted"
+                          ? "Aceptado"
+                          : "Asignado"}
                       </Badge>
                     </div>
                     <span className="text-xs text-gray-400">Carga: {trip.totalTons} Toneladas</span>

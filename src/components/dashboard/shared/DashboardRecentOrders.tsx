@@ -68,6 +68,8 @@ export const DashboardRecentOrders: React.FC<Props> = ({
                       ? "success"
                       : o.status === "approved"
                       ? "info"
+                      : o.status === "rejected" || o.status === "canceled" || o.status === "cancelled"
+                      ? "error"
                       : "warning"
                   }
                 >
@@ -75,6 +77,10 @@ export const DashboardRecentOrders: React.FC<Props> = ({
                     ? "Completada"
                     : o.status === "approved"
                     ? "Aprobada"
+                    : o.status === "rejected"
+                    ? "Rechazada"
+                    : o.status === "canceled" || o.status === "cancelled"
+                    ? "Cancelada"
                     : "Pendiente"}
                 </Badge>
               </div>
