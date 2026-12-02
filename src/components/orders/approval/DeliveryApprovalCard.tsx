@@ -1,4 +1,6 @@
 import React from "react";
+import type { User } from "@/services/usersService";
+import type { ActiveDriverTrip } from "@/hooks/useActiveDriverTrips";
 import { TripTruckRow, TruckTripItem } from "./TripTruckRow";
 
 interface DeliveryInfo {
@@ -13,19 +15,21 @@ interface DeliveryInfo {
 
 interface Props {
   delivery: DeliveryInfo;
-  drivers: Array<{ uid: string; names?: string; lastNames?: string }>;
+  drivers: User[];
+  activeTripsByDriver?: Record<string, ActiveDriverTrip>;
   onAddTruck: () => void;
   onUpdateTruckTons: (truckId: string, tons: number) => void;
-  onSelectDriver: (truckId: string, driverId: string) => void;
+  onOpenDriverModal: (truck: TruckTripItem) => void;
   onRemoveTruck: (truckId: string) => void;
 }
 
 export const DeliveryApprovalCard: React.FC<Props> = ({
   delivery,
   drivers,
+  activeTripsByDriver,
   onAddTruck,
   onUpdateTruckTons,
-  onSelectDriver,
+  onOpenDriverModal,
   onRemoveTruck,
 }) => {
   const plannedTons = delivery.trucks.reduce((sum, t) => sum + (Number(t.totalTons) || 0), 0);
@@ -82,8 +86,9 @@ export const DeliveryApprovalCard: React.FC<Props> = ({
             truck={truck}
             index={idx}
             drivers={drivers}
+            activeTripsByDriver={activeTripsByDriver}
             onUpdateTons={(tons) => onUpdateTruckTons(truck.id, tons)}
-            onSelectDriver={(driverId) => onSelectDriver(truck.id, driverId)}
+            onOpenDriverModal={() => onOpenDriverModal(truck)}
             onRemove={() => onRemoveTruck(truck.id)}
             canRemove={delivery.trucks.length > 1}
           />

@@ -1,15 +1,25 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useOrderApproval } from "@/hooks/useOrderApproval";
+import { useActiveDriverTrips } from "@/hooks/useActiveDriverTrips";
 import { OrderApprovalVerificationCard } from "./OrderApprovalVerificationCard";
 import { DeliveryApprovalCard } from "./DeliveryApprovalCard";
 import { OrderApprovalSummaryFooter } from "./OrderApprovalSummaryFooter";
 import { ReceiptViewerModal } from "../logistics/ReceiptViewerModal";
+import { DriverSelectionModal } from "../logistics/DriverSelectionModal";
+import type { TruckTripItem } from "./TripTruckRow";
 
 interface Props {
   orderId: string;
+}
+
+interface DriverModalTarget {
+  deliveryIdx: number;
+  truckId: string;
+  tons: number;
+  currentDriverId: string;
 }
 
 export const OrderApprovalView: React.FC<Props> = ({ orderId }) => {
@@ -31,6 +41,19 @@ export const OrderApprovalView: React.FC<Props> = ({ orderId }) => {
     handleConfirmApproval,
   } = useOrderApproval(orderId);
 
+  const isPickup = order?.deliveryType === "almacen";
+  const { activeTripsByDriver } = useActiveDriverTrips(Boolean(order && !isPickup));
+  const [driverModalTarget, setDriverModalTarget] = useState<DriverModalTarget | null>(null);
+
+  const handleOpenDriverModal = (deliveryIdx: number, truck: TruckTripItem) => {
+    setDriverModalTarget({
+      deliveryIdx,
+      truckId: truck.id,
+      tons: truck.totalTons,
+      currentDriverId: truck.driverId || "",
+    });
+  };
+
   if (loading || !order) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px]">
@@ -40,7 +63,6 @@ export const OrderApprovalView: React.FC<Props> = ({ orderId }) => {
     );
   }
 
-  const isPickup = order.deliveryType === "almacen";
   const totalOrderTons = Number(order.totalTons || order.pendingBalance) || 0;
   const totalPlannedTons = deliveriesPlan.reduce(
     (acc, del) => acc + del.trucks.reduce((sum, t) => sum + (Number(t.totalTons) || 0), 0),
@@ -101,9 +123,10 @@ export const OrderApprovalView: React.FC<Props> = ({ orderId }) => {
               key={del.id || `plan-del-${idx}`}
               delivery={del}
               drivers={drivers}
+              activeTripsByDriver={activeTripsByDriver}
               onAddTruck={() => handleAddTruck(idx)}
               onUpdateTruckTons={(truckId, tons) => handleUpdateTruckTons(idx, truckId, tons)}
-              onSelectDriver={(truckId, driverId) => handleSelectDriver(idx, truckId, driverId)}
+              onOpenDriverModal={(truck) => handleOpenDriverModal(idx, truck)}
               onRemoveTruck={(truckId) => handleRemoveTruck(idx, truckId)}
             />
           ))}
@@ -117,6 +140,25 @@ export const OrderApprovalView: React.FC<Props> = ({ orderId }) => {
         saving={saving}
         isPickup={isPickup}
       />
+
+      {driverModalTarget && (
+        <DriverSelectionModal
+          isOpen={true}
+          onClose={() => setDriverModalTarget(null)}
+          drivers={drivers}
+          selectedDriverId={driverModalTarget.currentDriverId}
+          targetTons={driverModalTarget.tons}
+          activeTripsByDriver={activeTripsByDriver}
+          allowUnassigned={false}
+          onSelectDriver={(driverId) => {
+            handleSelectDriver(
+              driverModalTarget.deliveryIdx,
+              driverModalTarget.truckId,
+              driverId
+            );
+          }}
+        />
+      )}
 
       {isReceiptModalOpen && (
         <ReceiptViewerModal
