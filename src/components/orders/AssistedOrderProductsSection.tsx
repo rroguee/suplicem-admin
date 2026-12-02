@@ -4,13 +4,14 @@ import React from "react";
 import { formatCurrency } from "@/components/interactions/formatCurrency";
 import { UseAssistedOrderReturn } from "@/hooks/useAssistedOrder";
 import { Minus, Plus, Layers } from "lucide-react";
+import { ProductLotChips } from "./assisted/ProductLotChips";
 
 interface Props {
   state: UseAssistedOrderReturn;
 }
 
 export const AssistedOrderProductsSection: React.FC<Props> = ({ state }) => {
-  const { products, items, setItemQuantity } = state;
+  const { products, items, setItemQuantity, quotedItemsMap } = state;
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-gray-700/80 dark:bg-gray-800 space-y-4">
@@ -31,6 +32,7 @@ export const AssistedOrderProductsSection: React.FC<Props> = ({ state }) => {
           const currentItem = items.find((it) => it.productId === p.id);
           const qty = currentItem?.quantity || 0;
           const productTons = Number(((qty * (p.weightKg || 42.5)) / 1000).toFixed(2));
+          const quotedItem = quotedItemsMap[p.id];
 
           return (
             <div
@@ -47,6 +49,11 @@ export const AssistedOrderProductsSection: React.FC<Props> = ({ state }) => {
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                     Ref: <span className="font-semibold text-gray-700 dark:text-gray-200">{formatCurrency(p.price || 0)}</span> /{p.unit || "funda"}
                   </p>
+                  {quotedItem && quotedItem.discount > 0 && (
+                    <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                      Lote aplicado: {formatCurrency(quotedItem.subtotal)} (Ahorro {formatCurrency(quotedItem.discount)})
+                    </p>
+                  )}
                 </div>
                 {qty > 0 && (
                   <span className="rounded-xl bg-orange-100 dark:bg-orange-950/60 px-2.5 py-1 text-xs font-bold text-orange-700 dark:text-orange-300 shrink-0">
@@ -54,6 +61,12 @@ export const AssistedOrderProductsSection: React.FC<Props> = ({ state }) => {
                   </span>
                 )}
               </div>
+
+              <ProductLotChips
+                product={p}
+                currentQty={qty}
+                onSelectQty={(lotQty) => setItemQuantity(p, lotQty)}
+              />
 
               {/* Controles de Cantidad */}
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">

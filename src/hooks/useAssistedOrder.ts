@@ -8,6 +8,7 @@ import { getBankAccounts, BankAccount } from "@/services/bankAccountsService";
 import { createOrder, CreateOrderPayload } from "@/services/ordersService";
 import type { Product } from "@/components/orders/assisted/AssistedOrderProductRow";
 import { getApiErrorMessage, getApiValidationMessages } from "@/utils/errorUtils";
+import { useOrderQuote } from "@/hooks/useOrderQuote";
 
 export interface SelectedItem {
   productId: string;
@@ -119,9 +120,17 @@ export function useAssistedOrder(
     });
   };
 
-  const estimatedTotal = items.reduce((acc, it) => acc + it.quantity * it.unitPrice, 0);
-  const totalBags = items.reduce((acc, it) => acc + it.quantity, 0);
-  const totalTons = Number(((totalBags * 42.5) / 1000).toFixed(2));
+const { quote, quoting } = useOrderQuote(items);
+const fallbackTotal = items.reduce((acc, it) => acc + it.quantity * it.unitPrice, 0);
+const estimatedTotal = quote ? quote.totalAmount : fallbackTotal;
+const totalDiscount = quote ? quote.totalDiscount : 0;
+const quotedItemsMap = Object.fromEntries(
+  (quote?.items || []).map((q) => [q.productId, q])
+);
+const totalBags = items.reduce((acc, it) => acc + it.quantity, 0);
+const totalTons = quote
+  ? quote.totalTons
+  : Number(((totalBags * 42.5) / 1000).toFixed(2));
 
   const submitAssistedOrder = async (): Promise<{ success: boolean; orderNumber?: number; message?: string }> => {
     if (!selectedClient) {
@@ -260,6 +269,9 @@ export function useAssistedOrder(
     deliveryNotes,
     setDeliveryNotes,
     estimatedTotal,
+    totalDiscount,
+    quotedItemsMap,
+    quoting,
     totalBags,
     totalTons,
     loadingData,
