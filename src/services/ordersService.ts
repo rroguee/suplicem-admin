@@ -1,4 +1,5 @@
 import protectedApi from "./protectedApi";
+import type { Address } from "@/types/address";
 
 export interface OrdersQueryParams {
   status?: string;
@@ -15,12 +16,26 @@ export const getOrders = async (params?: OrdersQueryParams) => {
     const response = await protectedApi.get('/orders', { params });
     return response.data;
   };
+
+  export interface ApproveTripPlanItem {
+    totalTons: number;
+    driverId?: string;
+    comments?: string;
+    deliveryId?: string;
+    destinationAddress?: Address | null;
+  }
   
-  export const approveOrder = async (id: string, driverId?: string) => {
-    const response = await protectedApi.patch(`/orders/${id}/status`, {
-      status: "approved",
-      driverId: driverId || undefined,
-    });
+  export const approveOrder = async (id: string, driverId?: string, tripsPlan?: ApproveTripPlanItem[]) => {
+    const playload: Record<string, unknown> = {status: "approved"};
+    if (driverId) {
+      playload.driverId = driverId;
+    }
+    
+    if (tripsPlan && tripsPlan.length > 0) {
+      playload.tripsPlan = tripsPlan;
+    }
+
+    const response = await protectedApi.patch(`/orders/${id}/status`, playload );
     return response.data;
   };
   

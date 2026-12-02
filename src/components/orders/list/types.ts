@@ -1,3 +1,6 @@
+import type { Address } from "@/types/address";
+export type { Address };
+
 export interface OrderItem {
   productId: string;
   name: string;
@@ -5,18 +8,6 @@ export interface OrderItem {
   quantity: number;
   unitPrice: number;
   subtotal: number;
-}
-
-export interface Address {
-  longitude: number;
-  description: string;
-  placeId: string;
-  latitude: number;
-  additionalInfo?: string;
-  recipientName?: string;
-  recipientDocument?: string;
-  recipientDocumentType?: 'Cédula' | 'Pasaporte' | string;
-  userUid?: string;
 }
 
 export interface OrderDelivery {
